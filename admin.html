@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel Admin Kegiatan, Pembayaran, Scanner QR &amp; E-Sertifikat — JSIT Wilayah Lampung</title>
 
+  <!-- Favicon Logo JSIT Wilayah Lampung -->
+  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz" />
+  <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz" />
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -85,6 +89,19 @@
       cursor: grabbing;
       outline: 2px solid #2563EB;
     }
+    /* Gaya tombol search expandable otomatis */
+    .exp-search-box {
+      width: 38px;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .exp-search-box.expanded {
+      width: 250px;
+    }
+    @media (max-width: 640px) {
+      .exp-search-box.expanded {
+        width: 195px;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased">
@@ -98,9 +115,7 @@
   <div id="admin-login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-blue-900">
     <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-blue-100 space-y-6">
       <div class="text-center space-y-2">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-blue-600 text-white flex items-center justify-center mx-auto shadow-lg">
-          <i data-lucide="shield-check" class="w-7 h-7"></i>
-        </div>
+        <img src="https://lh3.googleusercontent.com/d/15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz" alt="Logo JSIT Wilayah Lampung" class="w-16 h-16 rounded-2xl object-contain bg-white border border-blue-100 p-1.5 mx-auto shadow-lg" />
         <h1 class="font-display font-extrabold text-xl text-navy-900">Panel Admin &amp; Panitia</h1>
         <p class="text-xs text-slate-500">JSIT Wilayah Lampung &mdash; Tim Diklat Wilayah Lampung</p>
       </div>
@@ -139,9 +154,7 @@
       <div>
         <div class="p-5 border-b border-blue-800/70 flex items-center justify-between gap-2">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-md shrink-0">
-              <i data-lucide="layout-dashboard" class="w-5 h-5 text-white"></i>
-            </div>
+            <img src="https://lh3.googleusercontent.com/d/15doQ3nWyFe7WyFzSyVCcJf-4agD5DIIz" alt="Logo JSIT Wilayah Lampung" class="w-10 h-10 rounded-xl object-contain bg-white p-1 shadow-md shrink-0" />
             <div class="admin-sidebar-label min-w-0">
               <span class="font-display font-extrabold text-sm block leading-tight truncate">JSIT Lampung</span>
               <span id="sidebar-active-user-badge" class="text-[11px] text-sky-300 truncate block">Admin Panel</span>
@@ -164,7 +177,7 @@
             </span>
             <span id="sidebar-pending-pay-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-navy-950 text-[10px] font-extrabold shrink-0">0</span>
           </button>
-          <button onclick="switchAdminTab('attendees')" id="adm-nav-attendees" data-perm="attendees" title="Daftar Hadir & Scan QR" class="adm-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-blue-200 hover:bg-white/5 transition">
+          <button onclick="switchAdminTab('attendees')" id="adm-nav-attendees" data-perm="attendees" title="Presensi & Scan QR" class="adm-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-blue-200 hover:bg-white/5 transition">
             <i data-lucide="qr-code" class="w-4 h-4 text-emerald-300 shrink-0"></i>
             <span class="admin-sidebar-label truncate">Presensi &amp; Scan QR</span>
           </button>
@@ -390,8 +403,8 @@
             <p class="text-xs text-slate-500">Periksa bukti transfer peserta untuk kegiatan berbayar dan klik <strong>Approve</strong> agar peserta mendapat akses penuh &amp; tiket QR.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="pay-event-select" onchange="renderPaymentsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-navy-900 max-w-xs"></select>
-            <select id="pay-status-filter" onchange="renderPaymentsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700">
+            <select id="pay-event-select" onchange="resetTablePage('payments'); renderPaymentsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-navy-900 max-w-xs"></select>
+            <select id="pay-status-filter" onchange="resetTablePage('payments'); renderPaymentsTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700">
               <option value="ALL">Semua Status</option>
               <option value="pending">Menunggu Approve (Pending)</option>
               <option value="approved">Sudah Disetujui (Approved)</option>
@@ -416,6 +429,32 @@
         </div>
 
         <div class="bg-white rounded-3xl border border-blue-100 shadow-xs overflow-hidden">
+          <!-- TOOLBAR PAGINATION VIEW (10,25,50,100) + TOMBOL SEARCH EXPANDABLE -->
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-slate-500 font-medium">Tampilkan</span>
+              <select id="pay-page-size" onchange="changeTablePageSize('payments', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              <span class="text-slate-500 font-medium">baris</span>
+              <span id="pay-table-info" class="ml-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-[11px]">0 data</span>
+            </div>
+
+            <!-- Tombol Search Expandable Otomatis -->
+            <div id="pay-search-wrapper" class="exp-search-box relative flex items-center h-9 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden cursor-pointer" onclick="expandTableSearch('pay')">
+              <button type="button" aria-label="Cari Pendaftar" class="w-9 h-9 flex items-center justify-center text-slate-500 hover:text-blue-600 shrink-0">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </button>
+              <input type="text" id="pay-search-input" oninput="resetTablePage('payments'); renderPaymentsTable()" placeholder="Cari nama / sekolah / kode..." class="w-full pr-7 bg-transparent text-xs text-navy-900 focus:outline-none" />
+              <button type="button" id="pay-search-clear" onclick="clearTableSearch(event, 'pay')" class="hidden absolute right-2 text-slate-400 hover:text-rose-600">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -431,6 +470,9 @@
               <tbody id="adm-payments-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+
+          <!-- Footer Navigasi Halaman -->
+          <div id="pay-pagination-footer" class="px-4 py-3 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
         </div>
       </div>
 
@@ -445,7 +487,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="att-event-select" onchange="onAttendeeEventChange()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-navy-900 max-w-xs"></select>
-            <select id="att-day-filter-select" onchange="renderAttendeesTable()" class="hidden px-3 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 text-xs font-bold text-indigo-900"></select>
+            <select id="att-day-filter-select" onchange="resetTablePage('attendees'); renderAttendeesTable()" class="hidden px-3 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50 text-xs font-bold text-indigo-900"></select>
             <button onclick="exportAttendeesCSV()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
               <i data-lucide="download" class="w-4 h-4"></i>
               <span>Unduh Excel (CSV)</span>
@@ -477,12 +519,10 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <!-- Area Kamera Reader -->
             <div id="qr-reader-container" class="hidden lg:col-span-5 bg-black rounded-2xl overflow-hidden border-2 border-emerald-400 p-2">
               <div id="qr-reader" class="w-full"></div>
             </div>
 
-            <!-- Input Manual Kode Tiket / Hasil Scan Terakhir -->
             <div class="lg:col-span-7 space-y-3">
               <form onsubmit="handleManualTicketScan(event)" class="flex flex-col sm:flex-row gap-2">
                 <input type="text" id="manual-ticket-code-input" required placeholder="Scan menggunakan Barcode Scanner USB atau ketik Kode Tiket (TKT-...)..." class="flex-1 px-4 py-2.5 rounded-xl bg-white text-navy-900 text-xs sm:text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-amber-400" />
@@ -521,13 +561,33 @@
         </div>
 
         <div class="bg-white rounded-3xl border border-blue-100 shadow-xs overflow-hidden">
-          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span id="adm-att-total-badge" class="text-xs font-bold text-navy-900">Total: 0 Catatan Hadir</span>
+          <!-- TOOLBAR PAGINATION VIEW (10,25,50,100) + TOMBOL SEARCH EXPANDABLE -->
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="text-slate-500 font-medium">Tampilkan</span>
+              <select id="att-page-size" onchange="changeTablePageSize('attendees', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              <span class="text-slate-500 font-medium">baris</span>
+              <span id="adm-att-total-badge" class="ml-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">Total: 0</span>
               <span id="adm-att-multiday-info" class="hidden px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">Multi-Hari</span>
             </div>
-            <input type="text" id="adm-att-search" oninput="renderAttendeesTable()" placeholder="Cari nama atau asal sekolah..." class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs w-64" />
+
+            <!-- Tombol Search Expandable Otomatis -->
+            <div id="att-search-wrapper" class="exp-search-box relative flex items-center h-9 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden cursor-pointer" onclick="expandTableSearch('att')">
+              <button type="button" aria-label="Cari Daftar Hadir" class="w-9 h-9 flex items-center justify-center text-slate-500 hover:text-blue-600 shrink-0">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </button>
+              <input type="text" id="adm-att-search" oninput="resetTablePage('attendees'); renderAttendeesTable()" placeholder="Cari nama / sekolah / wilayah..." class="w-full pr-7 bg-transparent text-xs text-navy-900 focus:outline-none" />
+              <button type="button" id="att-search-clear" onclick="clearTableSearch(event, 'att')" class="hidden absolute right-2 text-slate-400 hover:text-rose-600">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </div>
+
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -545,6 +605,9 @@
               <tbody id="adm-att-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+
+          <!-- Footer Navigasi Halaman -->
+          <div id="att-pagination-footer" class="px-4 py-3 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
         </div>
       </div>
 
@@ -557,7 +620,7 @@
             <h2 class="font-display font-extrabold text-xl sm:text-2xl text-navy-900">Manajemen LMS Diklat (Pelatihan, Bimtek &amp; Workshop)</h2>
             <p class="text-xs text-slate-500">Susun modul pembelajaran per sesi, instruksi tugas, serta pantau progres &amp; nilai evaluasi peserta.</p>
           </div>
-          <select id="lms-event-select" onchange="renderLmsAdminPanel()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-navy-900 max-w-sm"></select>
+          <select id="lms-event-select" onchange="resetTablePage('lms'); renderLmsAdminPanel()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-navy-900 max-w-sm"></select>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -604,24 +667,55 @@
             </div>
           </div>
 
-          <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-indigo-100 shadow-xs space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-display font-bold text-base text-navy-900">Progres Belajar &amp; Penilaian Peserta</h3>
-              <span id="adm-lms-progress-summary" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">0 Peserta</span>
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-indigo-100 shadow-xs overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="p-5 pb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-base text-navy-900">Progres Belajar &amp; Penilaian Peserta</h3>
+                <span id="adm-lms-progress-summary" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">0 Peserta</span>
+              </div>
+
+              <!-- TOOLBAR PAGINATION VIEW (10,25,50,100) + TOMBOL SEARCH EXPANDABLE -->
+              <div class="px-5 py-3 border-y border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 text-xs">
+                  <span class="text-slate-500">Tampilkan</span>
+                  <select id="lms-page-size" onchange="changeTablePageSize('lms', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-white font-bold text-navy-900 text-xs">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                  <span class="text-slate-500">baris</span>
+                </div>
+
+                <!-- Tombol Search Expandable Otomatis -->
+                <div id="lms-search-wrapper" class="exp-search-box relative flex items-center h-9 rounded-xl border border-slate-200 bg-white overflow-hidden cursor-pointer" onclick="expandTableSearch('lms')">
+                  <button type="button" aria-label="Cari Peserta LMS" class="w-9 h-9 flex items-center justify-center text-slate-500 hover:text-indigo-600 shrink-0">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                  </button>
+                  <input type="text" id="lms-search-input" oninput="resetTablePage('lms'); renderLmsAdminPanel()" placeholder="Cari peserta / sekolah..." class="w-full pr-7 bg-transparent text-xs text-navy-900 focus:outline-none" />
+                  <button type="button" id="lms-search-clear" onclick="clearTableSearch(event, 'lms')" class="hidden absolute right-2 text-slate-400 hover:text-rose-600">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <th class="py-2.5 px-4 font-bold">Nama Peserta</th>
+                      <th class="py-2.5 px-4 font-bold">Asal Sekolah</th>
+                      <th class="py-2.5 px-4 font-bold">Progres Sesi</th>
+                      <th class="py-2.5 px-4 font-bold">Nilai / Predikat</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-lms-learners-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
-                    <th class="py-2.5 px-3 font-bold">Nama Peserta</th>
-                    <th class="py-2.5 px-3 font-bold">Asal Sekolah</th>
-                    <th class="py-2.5 px-3 font-bold">Progres Sesi</th>
-                    <th class="py-2.5 px-3 font-bold">Nilai / Predikat</th>
-                  </tr>
-                </thead>
-                <tbody id="adm-lms-learners-tbody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+
+            <!-- Footer Navigasi Halaman -->
+            <div id="lms-pagination-footer" class="px-5 py-3 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
           </div>
         </div>
       </div>
@@ -944,24 +1038,55 @@
             </form>
           </div>
 
-          <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-purple-100 shadow-xs space-y-4">
-            <div class="flex items-center justify-between">
-              <h3 class="font-display font-bold text-base text-navy-900">Daftar Akun Terdaftar</h3>
-              <span id="adm-users-count" class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold">0 Akun</span>
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-purple-100 shadow-xs overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="p-5 pb-3 flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-navy-900">Daftar Akun Terdaftar</h3>
+                <span id="adm-users-count" class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold">0 Akun</span>
+              </div>
+
+              <!-- TOOLBAR PAGINATION VIEW (10,25,50,100) + TOMBOL SEARCH EXPANDABLE -->
+              <div class="px-5 py-3 border-y border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 text-xs">
+                  <span class="text-slate-500">Tampilkan</span>
+                  <select id="usr-page-size" onchange="changeTablePageSize('users', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-white font-bold text-navy-900 text-xs">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                  <span class="text-slate-500">baris</span>
+                </div>
+
+                <!-- Tombol Search Expandable Otomatis -->
+                <div id="usr-search-wrapper" class="exp-search-box relative flex items-center h-9 rounded-xl border border-slate-200 bg-white overflow-hidden cursor-pointer" onclick="expandTableSearch('usr')">
+                  <button type="button" aria-label="Cari Akun" class="w-9 h-9 flex items-center justify-center text-slate-500 hover:text-purple-600 shrink-0">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                  </button>
+                  <input type="text" id="usr-search-input" oninput="resetTablePage('users'); renderManagedUsersTable()" placeholder="Cari nama / username..." class="w-full pr-7 bg-transparent text-xs text-navy-900 focus:outline-none" />
+                  <button type="button" id="usr-search-clear" onclick="clearTableSearch(event, 'usr')" class="hidden absolute right-2 text-slate-400 hover:text-rose-600">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <th class="py-2.5 px-4 font-bold">Nama &amp; Sekolah</th>
+                      <th class="py-2.5 px-4 font-bold">Username</th>
+                      <th class="py-2.5 px-4 font-bold">Peran &amp; Izin</th>
+                      <th class="py-2.5 px-4 font-bold text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-users-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
-                    <th class="py-2.5 px-3 font-bold">Nama &amp; Sekolah</th>
-                    <th class="py-2.5 px-3 font-bold">Username</th>
-                    <th class="py-2.5 px-3 font-bold">Peran &amp; Izin</th>
-                    <th class="py-2.5 px-3 font-bold text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="adm-users-tbody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
+
+            <!-- Footer Navigasi Halaman -->
+            <div id="usr-pagination-footer" class="px-5 py-3 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
           </div>
         </div>
       </div>
@@ -1050,7 +1175,7 @@
     const STORAGE_KEY_SETTINGS = 'jsit_lampung_settings_v3';
     const STORAGE_KEY_USERS = 'jsit_lampung_users_v3';
     const SESSION_KEY_CURRENT_USER = 'jsit_lampung_current_user_v3';
-    const ADMIN_SESSION_KEY = 'jsit_lampung_admin_auth_v3';
+    const ADMIN_AUTH_KEY = 'jsit_lampung_admin_auth_v3';
 
     const DEFAULT_SETTINGS = {
       orgName: 'JSIT Wilayah Lampung',
@@ -1082,59 +1207,183 @@
 
     let eventsData = [];
     let settingsData = { ...DEFAULT_SETTINGS };
-    let managedUsers = [];
-    let currentAdminUser = null;
-    let currentCertTemplateDataUrl = '';
-    let currentEventFlyerDataUrl = '';
-    let isSidebarCollapsed = false;
+    let usersData = [];
+    let activeAdminUser = null;
+
+    let currentCertBgDataUrl = '';
+    let currentGlobalDefaultTplDataUrl = '';
+    let currentFlyerDataUrl = '';
+    let designerLayout = { ...DEFAULT_LAYOUT };
 
     let db = null;
+    let auth = null;
     let isFirebaseReady = false;
-    let unsubAttendees = null;
-    let unsubPayments = null;
-    let html5QrScannerInstance = null;
-    let isQrScannerRunning = false;
-    let lastScannedRawText = '';
-    let lastScannedTime = 0;
+    let html5QrScanner = null;
 
+    // ============================================================================
+    // STATE PAGINATION VIEW (10, 25, 50, 100) UNTUK SEMUA TABEL ADMIN
+    // ============================================================================
+    const tablePaginationState = {
+      payments: { page: 1, pageSize: 10 },
+      attendees: { page: 1, pageSize: 10 },
+      lms: { page: 1, pageSize: 10 },
+      users: { page: 1, pageSize: 10 }
+    };
+
+    function resetTablePage(tableKey) {
+      if (tablePaginationState[tableKey]) {
+        tablePaginationState[tableKey].page = 1;
+      }
+    }
+
+    function changeTablePageSize(tableKey, newSize) {
+      if (!tablePaginationState[tableKey]) return;
+      tablePaginationState[tableKey].pageSize = parseInt(newSize, 10) || 10;
+      tablePaginationState[tableKey].page = 1;
+      rerenderTableByKey(tableKey);
+    }
+
+    function goToTablePage(tableKey, targetPage) {
+      if (!tablePaginationState[tableKey]) return;
+      tablePaginationState[tableKey].page = Math.max(1, targetPage);
+      rerenderTableByKey(tableKey);
+    }
+
+    function rerenderTableByKey(tableKey) {
+      if (tableKey === 'payments') renderPaymentsTable();
+      else if (tableKey === 'attendees') renderAttendeesTable();
+      else if (tableKey === 'lms') renderLmsAdminPanel();
+      else if (tableKey === 'users') renderManagedUsersTable();
+    }
+
+    function paginateArray(items, tableKey) {
+      const state = tablePaginationState[tableKey] || { page: 1, pageSize: 10 };
+      const totalItems = items.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      const startIdx = (state.page - 1) * state.pageSize;
+      const endIdx = Math.min(startIdx + state.pageSize, totalItems);
+      return {
+        slice: items.slice(startIdx, endIdx),
+        totalItems,
+        totalPages,
+        currentPage: state.page,
+        startNum: totalItems === 0 ? 0 : startIdx + 1,
+        endNum: endIdx
+      };
+    }
+
+    function renderPaginationFooter(footerId, tableKey, pageMeta) {
+      const footer = document.getElementById(footerId);
+      if (!footer) return;
+      const { totalItems, totalPages, currentPage, startNum, endNum } = pageMeta;
+
+      footer.innerHTML = `
+        <div class="text-slate-500 font-medium">
+          Menampilkan <strong class="text-navy-900">${startNum}</strong> &ndash; <strong class="text-navy-900">${endNum}</strong> dari <strong class="text-navy-900">${totalItems}</strong> data
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="goToTablePage('${tableKey}', ${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 text-slate-700 font-bold disabled:opacity-40 disabled:pointer-events-none transition">
+            &larr; Prev
+          </button>
+          <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-bold">
+            Hal ${currentPage} / ${totalPages}
+          </span>
+          <button type="button" onclick="goToTablePage('${tableKey}', ${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-blue-50 text-slate-700 font-bold disabled:opacity-40 disabled:pointer-events-none transition">
+            Next &rarr;
+          </button>
+        </div>
+      `;
+    }
+
+    // ============================================================================
+    // KONTROL TOMBOL SEARCH EXPANDABLE OTOMATIS (MELEBAR & MENCIUT SAAT KLIK BEBAS)
+    // ============================================================================
+    const SEARCH_PREFIXES = ['pay', 'att', 'lms', 'usr'];
+
+    function expandTableSearch(prefix) {
+      const wrapper = document.getElementById(`${prefix}-search-wrapper`);
+      const input = document.getElementById(`${prefix}-search-input`);
+      const clearBtn = document.getElementById(`${prefix}-search-clear`);
+      if (!wrapper || !input) return;
+
+      wrapper.classList.add('expanded', 'border-blue-500', 'ring-2', 'ring-blue-500/20', 'bg-white');
+      wrapper.classList.remove('cursor-pointer');
+      if (clearBtn && input.value.trim() !== '') {
+        clearBtn.classList.remove('hidden');
+      }
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function collapseEmptySearchesOnOutsideClick(e) {
+      SEARCH_PREFIXES.forEach(prefix => {
+        const wrapper = document.getElementById(`${prefix}-search-wrapper`);
+        const input = document.getElementById(`${prefix}-search-input`);
+        const clearBtn = document.getElementById(`${prefix}-search-clear`);
+        if (!wrapper || !input) return;
+
+        if (clearBtn) {
+          if (input.value.trim() !== '') clearBtn.classList.remove('hidden');
+          else clearBtn.classList.add('hidden');
+        }
+
+        if (!wrapper.contains(e.target)) {
+          if (input.value.trim() === '') {
+            wrapper.classList.remove('expanded', 'border-blue-500', 'ring-2', 'ring-blue-500/20', 'bg-white');
+            wrapper.classList.add('cursor-pointer');
+          } else {
+            wrapper.classList.remove('ring-2', 'ring-blue-500/20');
+          }
+        }
+      });
+    }
+
+    function clearTableSearch(e, prefix) {
+      if (e) e.stopPropagation();
+      const wrapper = document.getElementById(`${prefix}-search-wrapper`);
+      const input = document.getElementById(`${prefix}-search-input`);
+      const clearBtn = document.getElementById(`${prefix}-search-clear`);
+      if (!input) return;
+
+      input.value = '';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      if (wrapper) {
+        wrapper.classList.remove('expanded', 'border-blue-500', 'ring-2', 'ring-blue-500/20', 'bg-white');
+        wrapper.classList.add('cursor-pointer');
+      }
+
+      if (prefix === 'pay') { resetTablePage('payments'); renderPaymentsTable(); }
+      else if (prefix === 'att') { resetTablePage('attendees'); renderAttendeesTable(); }
+      else if (prefix === 'lms') { resetTablePage('lms'); renderLmsAdminPanel(); }
+      else if (prefix === 'usr') { resetTablePage('users'); renderManagedUsersTable(); }
+    }
+
+    document.addEventListener('click', collapseEmptySearchesOnOutsideClick);
+
+    // ============================================================================
+    // UTILITAS UMUM
+    // ============================================================================
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
-      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold transition-all ${
-        type === 'success'
-          ? 'bg-emerald-600 text-white border-emerald-500'
-          : 'bg-rose-600 text-white border-rose-500'
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold ${
+        type === 'success' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-rose-600 text-white border-rose-500'
       }`;
       el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
       container.appendChild(el);
       if (window.lucide) lucide.createIcons();
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3400);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3400);
     }
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function formatRupiah(amount) {
       const num = Number(amount) || 0;
       if (num <= 0) return 'GRATIS';
       return 'Rp ' + num.toLocaleString('id-ID');
-    }
-
-    function isEventOffline(ev) {
-      if (!ev) return false;
-      const exec = String(ev.executionType || '').toLowerCase();
-      const mode = String(ev.mode || '').toLowerCase();
-      return exec === 'offline' || exec === 'hybrid' || mode.includes('offline') || mode.includes('tatap muka') || mode.includes('hybrid');
     }
 
     function extractGoogleDriveFileId(url) {
@@ -1159,7 +1408,7 @@
       return 'https://' + trimmed;
     }
 
-    function compressImageDataUrl(dataUrl, maxWidth = 1000, quality = 0.78) {
+    function compressImageDataUrl(dataUrl, maxWidth = 1400, quality = 0.82) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -1219,15 +1468,11 @@
       return days;
     }
 
-    function isLmsEligibleCategory(category) {
-      return ['pelatihan', 'bimtek', 'workshop'].includes(String(category || '').toLowerCase());
-    }
-
     function normalizeEventItem(ev) {
       const cert = ev.certificate || {};
       return {
         ...ev,
-        executionType: ev.executionType || (isEventOffline(ev) ? 'Offline' : 'Online'),
+        executionType: ev.executionType || 'Online',
         isPaid: Boolean(ev.isPaid),
         price: Number(ev.price) || 0,
         paymentInfo: ev.paymentInfo || '',
@@ -1251,239 +1496,42 @@
       };
     }
 
-    function loadLocalState() {
+    function loadLocalData() {
       try {
         const rawSet = localStorage.getItem(STORAGE_KEY_SETTINGS);
         settingsData = rawSet ? { ...DEFAULT_SETTINGS, ...JSON.parse(rawSet) } : { ...DEFAULT_SETTINGS };
-      } catch (e) {
-        settingsData = { ...DEFAULT_SETTINGS };
-      }
+      } catch (e) { settingsData = { ...DEFAULT_SETTINGS }; }
 
       try {
         const rawEv = localStorage.getItem(STORAGE_KEY_EVENTS);
-        eventsData = rawEv ? JSON.parse(rawEv).map(normalizeEventItem) : [];
-      } catch (e) {
-        eventsData = [];
-      }
+        const parsed = rawEv ? JSON.parse(rawEv) : [];
+        eventsData = Array.isArray(parsed) ? parsed.map(normalizeEventItem) : [];
+      } catch (e) { eventsData = []; }
 
       try {
         const rawUsers = localStorage.getItem(STORAGE_KEY_USERS);
-        managedUsers = rawUsers ? JSON.parse(rawUsers) : [];
-      } catch (e) {
-        managedUsers = [];
-      }
+        usersData = rawUsers ? JSON.parse(rawUsers) : [];
+      } catch (e) { usersData = []; }
+
+      try {
+        const rawCur = sessionStorage.getItem(SESSION_KEY_CURRENT_USER) || localStorage.getItem(SESSION_KEY_CURRENT_USER);
+        activeAdminUser = rawCur ? JSON.parse(rawCur) : null;
+      } catch (e) { activeAdminUser = null; }
     }
 
-    function saveLocalState() {
+    function saveLocalData() {
       try {
         localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(eventsData));
         localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settingsData));
-        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(managedUsers));
+        localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(usersData));
       } catch (e) {}
     }
 
-    /* ===================================================================== */
-    /* LOGIN & KONTROL AKSES ADMIN                                           */
-    /* ===================================================================== */
-    function checkExistingAdminSession() {
-      try {
-        const rawUser = sessionStorage.getItem(SESSION_KEY_CURRENT_USER) || localStorage.getItem(SESSION_KEY_CURRENT_USER);
-        if (rawUser) {
-          const u = JSON.parse(rawUser);
-          if (u && (u.role === 'superadmin' || u.role === 'admin' || u.role === 'panitia')) {
-            currentAdminUser = u;
-            enterAdminWorkspace();
-            return;
-          }
-        }
-        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
-          currentAdminUser = {
-            id: 'superadmin-master',
-            username: 'admin',
-            fullName: 'Akun Utama (Super Admin)',
-            role: 'superadmin',
-            permissions: { events: true, attendees: true, lms: true, resources: true, certificate: true, settings: true }
-          };
-          enterAdminWorkspace();
-        }
-      } catch (e) {}
-    }
+    function initFirebaseAdmin() {
+      loadLocalData();
 
-    async function handleAdminLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const pass = document.getElementById('login-password').value;
-      const errBox = document.getElementById('login-error');
-      const btn = document.getElementById('btn-login-submit');
-      errBox.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Memverifikasi...';
-
-      try {
-        if ((email.toLowerCase() === 'admin' || email.toLowerCase() === 'admin@jsitlampung.or.id') && pass === 'jsitlampung2026') {
-          currentAdminUser = {
-            id: 'superadmin-master',
-            username: 'admin',
-            fullName: 'Akun Utama (Super Admin)',
-            role: 'superadmin',
-            permissions: { events: true, attendees: true, lms: true, resources: true, certificate: true, settings: true }
-          };
-          sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-          sessionStorage.setItem(SESSION_KEY_CURRENT_USER, JSON.stringify(currentAdminUser));
-          enterAdminWorkspace();
-          return;
-        }
-
-        if (typeof firebase !== 'undefined' && firebase.auth && email.includes('@')) {
-          try {
-            const cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
-            currentAdminUser = {
-              id: cred.user.uid,
-              username: email,
-              fullName: cred.user.displayName || email.split('@')[0],
-              role: 'superadmin',
-              permissions: { events: true, attendees: true, lms: true, resources: true, certificate: true, settings: true }
-            };
-            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-            sessionStorage.setItem(SESSION_KEY_CURRENT_USER, JSON.stringify(currentAdminUser));
-            enterAdminWorkspace();
-            return;
-          } catch (fbErr) {}
-        }
-
-        let matched = managedUsers.find(u =>
-          (u.username || '').toLowerCase() === email.toLowerCase() &&
-          u.password === pass &&
-          (u.role === 'panitia' || u.role === 'admin' || u.role === 'superadmin')
-        );
-
-        if (!matched && isFirebaseReady && db) {
-          const snap = await db.collection('users').get();
-          snap.forEach(doc => {
-            const u = { id: doc.id, ...doc.data() };
-            if ((u.username || '').toLowerCase() === email.toLowerCase() && u.password === pass && (u.role === 'panitia' || u.role === 'admin' || u.role === 'superadmin')) {
-              matched = u;
-            }
-          });
-        }
-
-        if (matched) {
-          const { password, ...safeUser } = matched;
-          currentAdminUser = safeUser;
-          sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-          sessionStorage.setItem(SESSION_KEY_CURRENT_USER, JSON.stringify(safeUser));
-          enterAdminWorkspace();
-          return;
-        }
-
-        throw new Error('Kredensial tidak valid atau akun bukan Panitia/Admin.');
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Masuk ke Dashboard Admin';
-      }
-    }
-
-    function handleAdminLogout() {
-      stopQrCameraScanner();
-      sessionStorage.removeItem(ADMIN_SESSION_KEY);
-      sessionStorage.removeItem(SESSION_KEY_CURRENT_USER);
-      localStorage.removeItem(SESSION_KEY_CURRENT_USER);
-      currentAdminUser = null;
-      document.getElementById('admin-dashboard').classList.add('hidden');
-      document.getElementById('admin-login-screen').classList.remove('hidden');
-    }
-
-    function enterAdminWorkspace() {
-      document.getElementById('admin-login-screen').classList.add('hidden');
-      document.getElementById('admin-dashboard').classList.remove('hidden');
-
-      const badge = document.getElementById('sidebar-active-user-badge');
-      if (badge && currentAdminUser) {
-        badge.textContent = currentAdminUser.fullName || currentAdminUser.username;
-      }
-
-      const perms = (currentAdminUser && currentAdminUser.role !== 'superadmin' && currentAdminUser.permissions)
-        ? currentAdminUser.permissions
-        : { events: true, attendees: true, lms: true, resources: true, certificate: true, settings: true };
-
-      document.querySelectorAll('.adm-nav-btn').forEach(btn => {
-        const permKey = btn.dataset.perm;
-        if (permKey && perms[permKey] === false) {
-          btn.classList.add('hidden');
-        } else {
-          btn.classList.remove('hidden');
-        }
-      });
-
-      refreshAllAdminSelects();
-      renderAdminEventsList();
-      renderPaymentsTable();
-      renderAttendeesTable();
-      renderLmsAdminPanel();
-      renderResourcesLists();
-      loadCertConfigToForm();
-      renderManagedUsersTable();
-      loadGlobalSettingsForm();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function toggleAdminSidebar() {
-      isSidebarCollapsed = !isSidebarCollapsed;
-      const aside = document.getElementById('admin-sidebar');
-      const footer = document.getElementById('admin-sidebar-footer');
-      if (!aside) return;
-
-      if (isSidebarCollapsed) {
-        aside.classList.remove('lg:w-72');
-        aside.classList.add('lg:w-20');
-        if (footer) footer.classList.add('hidden');
-        document.querySelectorAll('.admin-sidebar-label').forEach(el => el.classList.add('lg:hidden'));
-      } else {
-        aside.classList.remove('lg:w-20');
-        aside.classList.add('lg:w-72');
-        if (footer) footer.classList.remove('hidden');
-        document.querySelectorAll('.admin-sidebar-label').forEach(el => el.classList.remove('lg:hidden'));
-      }
-    }
-
-    function switchAdminTab(tabName) {
-      if (tabName !== 'attendees') {
-        stopQrCameraScanner();
-      }
-      document.querySelectorAll('.adm-nav-btn').forEach(b => {
-        b.classList.remove('admin-nav-active', 'font-bold');
-        b.classList.add('text-blue-200', 'font-semibold');
-      });
-      const activeBtn = document.getElementById(`adm-nav-${tabName}`);
-      if (activeBtn) {
-        activeBtn.classList.add('admin-nav-active', 'font-bold');
-        activeBtn.classList.remove('text-blue-200', 'font-semibold');
-      }
-
-      document.querySelectorAll('.adm-panel').forEach(p => p.classList.add('hidden'));
-      const panel = document.getElementById(`adm-panel-${tabName}`);
-      if (panel) panel.classList.remove('hidden');
-
-      if (tabName === 'payments') renderPaymentsTable();
-      if (tabName === 'attendees') renderAttendeesTable();
-      if (tabName === 'lms') renderLmsAdminPanel();
-      if (tabName === 'certificate') {
-        setTimeout(fitDesignerStage, 40);
-      }
-      if (window.lucide) lucide.createIcons();
-    }
-
-    /* ===================================================================== */
-    /* INISIALISASI FIREBASE & SINKRONISASI CLOUD                            */
-    /* ===================================================================== */
-    function initAdminFirebase() {
-      loadLocalState();
       if (typeof firebase === 'undefined' || typeof window.FIREBASE_CONFIG === 'undefined') {
-        document.getElementById('adm-cloud-label').textContent = 'Mode Lokal';
-        checkExistingAdminSession();
+        updateAdmCloudStatus('offline', 'Mode Penyimpanan Lokal');
         return;
       }
 
@@ -1492,20 +1540,16 @@
           firebase.initializeApp(window.FIREBASE_CONFIG);
         }
         db = firebase.firestore();
+        auth = firebase.auth ? firebase.auth() : null;
         isFirebaseReady = true;
-        document.getElementById('adm-cloud-dot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        document.getElementById('adm-cloud-label').textContent = 'Firebase Cloud Terhubung';
-        const loginBadge = document.getElementById('login-fb-badge');
-        if (loginBadge) {
-          loginBadge.textContent = 'Firebase Cloud Siap';
-          loginBadge.className = 'text-[11px] font-bold text-emerald-600';
-        }
+        updateAdmCloudStatus('online', 'Terhubung Cloud');
+        document.getElementById('login-fb-badge').textContent = 'Firebase Cloud Aktif';
 
         db.collection('settings').doc('global').onSnapshot((doc) => {
           if (doc.exists) {
             settingsData = { ...DEFAULT_SETTINGS, ...doc.data() };
-            saveLocalState();
-            loadGlobalSettingsForm();
+            saveLocalData();
+            populateSettingsForm();
           }
         }, () => {});
 
@@ -1513,17 +1557,17 @@
           const list = [];
           snap.forEach(d => list.push({ id: d.id, ...d.data() }));
           if (list.length > 0) {
-            managedUsers = list;
-            saveLocalState();
+            usersData = list;
+            saveLocalData();
             renderManagedUsersTable();
           }
         }, () => {});
 
-        db.collection('events').onSnapshot((snap) => {
+        db.collection('events').onSnapshot((snapshot) => {
           const prevAttMap = new Map(eventsData.map(e => [e.id, e.attendees || []]));
           const prevRegMap = new Map(eventsData.map(e => [e.id, e.registrations || []]));
           const list = [];
-          snap.forEach(doc => {
+          snapshot.forEach(doc => {
             const norm = normalizeEventItem({ id: doc.id, ...doc.data() });
             if ((!norm.attendees || norm.attendees.length === 0) && prevAttMap.has(doc.id)) {
               norm.attendees = prevAttMap.get(doc.id);
@@ -1533,102 +1577,235 @@
             }
             list.push(norm);
           });
-
           if (list.length > 0) {
             list.sort((a, b) => (b.dateStart || '').localeCompare(a.dateStart || ''));
             eventsData = list;
-            saveLocalState();
-            refreshAllAdminSelects();
-            renderAdminEventsList();
-            renderPaymentsTable();
-            renderAttendeesTable();
-            renderLmsAdminPanel();
-            renderResourcesLists();
+            saveLocalData();
+            refreshAllAdminViews();
           }
         }, () => {});
       } catch (err) {
-        console.warn('Firebase admin init fallback:', err);
+        updateAdmCloudStatus('offline', 'Mode Lokal');
       }
-
-      checkExistingAdminSession();
     }
 
-    function updatePendingPaymentBadge() {
-      let totalPending = 0;
-      eventsData.forEach(ev => {
-        (ev.registrations || []).forEach(r => {
-          if (r.status === 'pending') totalPending++;
-        });
+    function updateAdmCloudStatus(state, label) {
+      const dot = document.getElementById('adm-cloud-dot');
+      const lbl = document.getElementById('adm-cloud-label');
+      if (!dot || !lbl) return;
+      lbl.textContent = label;
+      dot.className = state === 'online'
+        ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+        : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    /* ===================================================================== */
+    /* LOGIN & AKSES MULTIUSER                                               */
+    /* ===================================================================== */
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+      const btn = document.getElementById('btn-login-submit');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi...';
+
+      try {
+        if ((email.toLowerCase() === 'admin' || email.toLowerCase() === 'admin@jsitlampung.or.id') && password === 'jsitlampung2026') {
+          const masterUser = {
+            id: 'superadmin-master',
+            username: 'admin',
+            fullName: 'Akun Utama (Super Admin)',
+            school: 'JSIT Wilayah Lampung',
+            role: 'superadmin',
+            permissions: { events: true, attendees: true, lms: true, resources: true, certificate: true, settings: true }
+          };
+          grantAdminAccess(masterUser);
+          return;
+        }
+
+        let matched = usersData.find(u =>
+          (u.username || '').toLowerCase() === email.toLowerCase() &&
+          u.password === password &&
+          ['superadmin', 'admin', 'panitia'].includes(u.role)
+        );
+
+        if (!matched && isFirebaseReady && db) {
+          const snap = await db.collection('users').get();
+          snap.forEach(d => {
+            const u = { id: d.id, ...d.data() };
+            if ((u.username || '').toLowerCase() === email.toLowerCase() && u.password === password && ['superadmin', 'admin', 'panitia'].includes(u.role)) {
+              matched = u;
+            }
+          });
+        }
+
+        if (matched) {
+          const { password: pw, ...safeUser } = matched;
+          grantAdminAccess(safeUser);
+          return;
+        }
+
+        if (isFirebaseReady && auth && email.includes('@')) {
+          await auth.signInWithEmailAndPassword(email, password);
+          grantAdminAccess({
+            id: 'fb-admin',
+            username: email,
+            fullName: email,
+            role: 'superadmin',
+            permissions: { events: true, attendees: true, lms: true, resources: true, certificate: true, settings: true }
+          });
+          return;
+        }
+
+        throw new Error('Akun tidak memiliki akses admin atau kata sandi salah.');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Dashboard Admin';
+      }
+    }
+
+    function grantAdminAccess(userObj) {
+      activeAdminUser = userObj;
+      try {
+        sessionStorage.setItem(ADMIN_AUTH_KEY, '1');
+        sessionStorage.setItem(SESSION_KEY_CURRENT_USER, JSON.stringify(userObj));
+        localStorage.setItem(SESSION_KEY_CURRENT_USER, JSON.stringify(userObj));
+      } catch (e) {}
+
+      document.getElementById('admin-login-screen').classList.add('hidden');
+      document.getElementById('admin-dashboard').classList.remove('hidden');
+      document.getElementById('sidebar-active-user-badge').textContent = userObj.fullName || userObj.username || 'Admin';
+
+      applyRolePermissionsToSidebar();
+      refreshAllAdminViews();
+      initDesignerDragAndDrop();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyRolePermissionsToSidebar() {
+      if (!activeAdminUser) return;
+      const isSuper = activeAdminUser.role === 'superadmin';
+      const perms = activeAdminUser.permissions || {};
+      let firstAllowedTab = null;
+
+      document.querySelectorAll('.adm-nav-btn').forEach(btn => {
+        const reqPerm = btn.getAttribute('data-perm');
+        const allowed = isSuper || Boolean(perms[reqPerm]);
+        btn.classList.toggle('hidden', !allowed);
+        if (allowed && !firstAllowedTab) {
+          firstAllowedTab = btn.id.replace('adm-nav-', '');
+        }
       });
-      const badge = document.getElementById('sidebar-pending-pay-badge');
-      if (badge) {
-        badge.textContent = totalPending;
-        badge.classList.toggle('hidden', totalPending === 0);
-      }
+
+      if (firstAllowedTab) switchAdminTab(firstAllowedTab);
     }
 
-    function refreshAllAdminSelects() {
-      const selectIds = ['pay-event-select', 'att-event-select', 'lms-event-select', 'res-event-select', 'cert-event-select'];
-      selectIds.forEach(id => {
-        const sel = document.getElementById(id);
+    function handleAdminLogout() {
+      stopQrCameraScanner();
+      try {
+        sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        sessionStorage.removeItem(SESSION_KEY_CURRENT_USER);
+        localStorage.removeItem(SESSION_KEY_CURRENT_USER);
+      } catch (e) {}
+      if (isFirebaseReady && auth) auth.signOut().catch(() => {});
+      window.location.reload();
+    }
+
+    function toggleAdminSidebar() {
+      const sidebar = document.getElementById('admin-sidebar');
+      const footer = document.getElementById('admin-sidebar-footer');
+      if (!sidebar) return;
+      const collapsed = sidebar.classList.toggle('lg:w-20');
+      sidebar.classList.toggle('lg:w-72', !collapsed);
+      document.querySelectorAll('.admin-sidebar-label').forEach(el => el.classList.toggle('lg:hidden', collapsed));
+      if (footer) footer.classList.toggle('lg:hidden', collapsed);
+      setTimeout(scaleDesignerStage, 220);
+    }
+
+    function switchAdminTab(tab) {
+      if (tab !== 'attendees') stopQrCameraScanner();
+
+      document.querySelectorAll('.adm-nav-btn').forEach(btn => {
+        btn.classList.remove('admin-nav-active', 'text-white', 'font-bold');
+        btn.classList.add('text-blue-200', 'font-semibold');
+      });
+      const activeBtn = document.getElementById(`adm-nav-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.add('admin-nav-active', 'text-white', 'font-bold');
+        activeBtn.classList.remove('text-blue-200', 'font-semibold');
+      }
+
+      document.querySelectorAll('.adm-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`adm-panel-${tab}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      if (tab === 'payments') renderPaymentsTable();
+      if (tab === 'attendees') onAttendeeEventChange();
+      if (tab === 'lms') renderLmsAdminPanel();
+      if (tab === 'resources') renderResourcesLists();
+      if (tab === 'certificate') {
+        loadCertConfigToForm();
+        setTimeout(scaleDesignerStage, 50);
+      }
+      if (tab === 'users') renderManagedUsersTable();
+      if (tab === 'settings') populateSettingsForm();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function refreshAllAdminViews() {
+      renderAdminEventsList();
+      populateEventSelectors();
+      updatePendingPaymentsBadge();
+      renderPaymentsTable();
+      onAttendeeEventChange();
+      renderLmsAdminPanel();
+      renderResourcesLists();
+      loadCertConfigToForm();
+      renderManagedUsersTable();
+      populateSettingsForm();
+    }
+
+    function populateEventSelectors() {
+      const ids = ['pay-event-select', 'att-event-select', 'lms-event-select', 'res-event-select', 'cert-event-select'];
+      ids.forEach(selId => {
+        const sel = document.getElementById(selId);
         if (!sel) return;
         const prev = sel.value;
-        sel.innerHTML = eventsData.map(ev => {
-          const paidTag = ev.isPaid ? ` [${formatRupiah(ev.price)}]` : ' [Gratis]';
-          return `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.title)}${escapeHtml(paidTag)}</option>`;
-        }).join('');
-        if (prev && eventsData.some(e => e.id === prev)) {
-          sel.value = prev;
-        }
+        sel.innerHTML = eventsData.map(ev => `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.title)}</option>`).join('');
+        if (prev && eventsData.some(e => e.id === prev)) sel.value = prev;
       });
-      updatePendingPaymentBadge();
-      subscribeSelectedEventSubcollections();
     }
 
-    function subscribeSelectedEventSubcollections() {
-      const attSel = document.getElementById('att-event-select');
-      const paySel = document.getElementById('pay-event-select');
-      const evId = (attSel && attSel.value) || (paySel && paySel.value) || (eventsData[0] && eventsData[0].id);
-      if (!evId || !isFirebaseReady || !db) return;
+    function updatePendingPaymentsBadge() {
+      const totalPending = eventsData.reduce((acc, ev) => {
+        const pend = (ev.registrations || []).filter(r => r.status === 'pending').length;
+        return acc + pend;
+      }, 0);
 
-      if (unsubAttendees) unsubAttendees();
-      unsubAttendees = db.collection('events').doc(evId).collection('attendees').onSnapshot(snap => {
-        const list = [];
-        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        const ev = eventsData.find(e => e.id === evId);
-        if (ev) {
-          ev.attendees = list;
-          saveLocalState();
-          renderAttendeesTable();
-          renderLmsAdminPanel();
-        }
-      }, () => {});
-
-      const payEvId = (paySel && paySel.value) || evId;
-      if (unsubPayments) unsubPayments();
-      unsubPayments = db.collection('events').doc(payEvId).collection('registrations').onSnapshot(snap => {
-        const regList = [];
-        snap.forEach(d => regList.push({ id: d.id, ...d.data() }));
-        regList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        const ev = eventsData.find(e => e.id === payEvId);
-        if (ev) {
-          ev.registrations = regList;
-          saveLocalState();
-          updatePendingPaymentBadge();
-          renderPaymentsTable();
-        }
-      }, () => {});
+      const badge = document.getElementById('sidebar-pending-pay-badge');
+      if (!badge) return;
+      if (totalPending > 0) {
+        badge.textContent = totalPending;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
     }
 
     /* ===================================================================== */
     /* TAB 1: MANAJEMEN KEGIATAN (GRATIS / BERBAYAR & ONLINE / OFFLINE)      */
     /* ===================================================================== */
     function toggleCustomCategoryInput() {
-      const cat = document.getElementById('ev-category').value;
+      const val = document.getElementById('ev-category').value;
       const wrap = document.getElementById('ev-custom-cat-wrap');
       const inp = document.getElementById('ev-custom-category');
-      if (cat === 'Lainnya') {
+      if (val === 'Lainnya') {
         wrap.classList.remove('hidden');
         inp.required = true;
       } else {
@@ -1641,12 +1818,16 @@
       const isPaid = document.getElementById('ev-is-paid').value === 'true';
       const wrap = document.getElementById('ev-paid-fields-wrap');
       const priceInp = document.getElementById('ev-price');
+      const infoInp = document.getElementById('ev-payment-info');
+
       if (isPaid) {
         wrap.classList.remove('hidden');
         priceInp.required = true;
+        infoInp.required = true;
       } else {
         wrap.classList.add('hidden');
         priceInp.required = false;
+        infoInp.required = false;
       }
     }
 
@@ -1655,29 +1836,26 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async (evt) => {
-        const compressed = await compressImageDataUrl(evt.target.result, 950, 0.78);
-        currentEventFlyerDataUrl = compressed;
-        document.getElementById('ev-flyer-url').value = '[File Flyer Terunggah]';
-        const img = document.getElementById('ev-flyer-preview-img');
-        const wrap = document.getElementById('ev-flyer-preview-wrap');
-        img.src = compressed;
-        wrap.classList.remove('hidden');
+        const compressed = await compressImageDataUrl(evt.target.result, 1000, 0.78);
+        currentFlyerDataUrl = compressed;
+        document.getElementById('ev-flyer-url').value = '';
+        document.getElementById('ev-flyer-preview-img').src = compressed;
+        document.getElementById('ev-flyer-preview-wrap').classList.remove('hidden');
       };
       reader.readAsDataURL(file);
     }
 
-    function previewEventFlyerUrl(urlVal) {
-      const trimmed = urlVal.trim();
-      if (!trimmed || trimmed === '[File Flyer Terunggah]') return;
-      currentEventFlyerDataUrl = normalizeGoogleDriveImageUrl(trimmed);
-      const img = document.getElementById('ev-flyer-preview-img');
-      const wrap = document.getElementById('ev-flyer-preview-wrap');
-      img.src = sanitizeUrl(currentEventFlyerDataUrl);
-      wrap.classList.remove('hidden');
+    function previewEventFlyerUrl(url) {
+      const clean = normalizeGoogleDriveImageUrl(url);
+      if (clean) {
+        currentFlyerDataUrl = clean;
+        document.getElementById('ev-flyer-preview-img').src = sanitizeUrl(clean);
+        document.getElementById('ev-flyer-preview-wrap').classList.remove('hidden');
+      }
     }
 
     function clearEventFlyer() {
-      currentEventFlyerDataUrl = '';
+      currentFlyerDataUrl = '';
       document.getElementById('ev-flyer-file').value = '';
       document.getElementById('ev-flyer-url').value = '';
       document.getElementById('ev-flyer-preview-wrap').classList.add('hidden');
@@ -1688,8 +1866,9 @@
       document.getElementById('event-form-heading').textContent = 'Tambah Kegiatan Baru';
       document.getElementById('ev-title').value = '';
       document.getElementById('ev-category').value = 'Seminar';
-      toggleCustomCategoryInput();
       document.getElementById('ev-exec-type').value = 'Online';
+      toggleCustomCategoryInput();
+      document.getElementById('ev-custom-category').value = '';
       document.getElementById('ev-status').value = 'Buka Pendaftaran';
       document.getElementById('ev-is-paid').value = 'false';
       document.getElementById('ev-price').value = '';
@@ -1697,7 +1876,7 @@
       togglePaidEventFields();
       document.getElementById('ev-date-start').value = '';
       document.getElementById('ev-date-end').value = '';
-      document.getElementById('ev-time').value = '08.00 - 15.30 WIB';
+      document.getElementById('ev-time').value = '';
       document.getElementById('ev-mode').value = '';
       document.getElementById('ev-location').value = '';
       document.getElementById('ev-zoom').value = '';
@@ -1708,24 +1887,25 @@
     }
 
     function editEventItem(id) {
-      const ev = eventsData.find(item => item.id === id);
+      const ev = eventsData.find(e => e.id === id);
       if (!ev) return;
 
       document.getElementById('ev-id').value = ev.id;
-      document.getElementById('event-form-heading').textContent = 'Edit Kegiatan';
+      document.getElementById('event-form-heading').textContent = 'Edit Kegiatan: ' + ev.title;
       document.getElementById('ev-title').value = ev.title;
 
-      const stdOpts = ['Seminar', 'Webinar', 'Pelatihan', 'Workshop', 'Bimtek', 'Rakerwil', 'Mukerwil', 'Muswil'];
-      if (stdOpts.includes(ev.category)) {
-        document.getElementById('ev-category').value = ev.category;
+      const catSelect = document.getElementById('ev-category');
+      const standardCats = Array.from(catSelect.options).map(o => o.value);
+      if (standardCats.includes(ev.category)) {
+        catSelect.value = ev.category;
         toggleCustomCategoryInput();
       } else {
-        document.getElementById('ev-category').value = 'Lainnya';
+        catSelect.value = 'Lainnya';
         toggleCustomCategoryInput();
-        document.getElementById('ev-custom-category').value = ev.category;
+        document.getElementById('ev-custom-category').value = ev.category || '';
       }
 
-      document.getElementById('ev-exec-type').value = ev.executionType || (isEventOffline(ev) ? 'Offline' : 'Online');
+      document.getElementById('ev-exec-type').value = ev.executionType || 'Online';
       document.getElementById('ev-status').value = ev.status;
       document.getElementById('ev-is-paid').value = ev.isPaid ? 'true' : 'false';
       document.getElementById('ev-price').value = ev.price || '';
@@ -1739,14 +1919,16 @@
       document.getElementById('ev-location').value = ev.location;
       document.getElementById('ev-zoom').value = ev.zoomUrl || '';
       document.getElementById('ev-pin').value = ev.pin || '';
-      document.getElementById('ev-speakers').value = (ev.speakers || []).map(s => `${s.name} | ${s.role}`).join('\n');
       document.getElementById('ev-desc').value = ev.description || '';
+      document.getElementById('ev-speakers').value = (ev.speakers || []).map(s => `${s.name} | ${s.role}`).join('\n');
 
-      currentEventFlyerDataUrl = ev.flyerImg || '';
-      if (currentEventFlyerDataUrl) {
-        document.getElementById('ev-flyer-url').value = currentEventFlyerDataUrl.startsWith('data:image/') ? '[File Flyer Terunggah]' : currentEventFlyerDataUrl;
-        document.getElementById('ev-flyer-preview-img').src = sanitizeUrl(currentEventFlyerDataUrl);
+      currentFlyerDataUrl = ev.flyerImg || '';
+      if (currentFlyerDataUrl) {
+        document.getElementById('ev-flyer-preview-img').src = sanitizeUrl(currentFlyerDataUrl);
         document.getElementById('ev-flyer-preview-wrap').classList.remove('hidden');
+        if (!currentFlyerDataUrl.startsWith('data:')) {
+          document.getElementById('ev-flyer-url').value = currentFlyerDataUrl;
+        }
       } else {
         clearEventFlyer();
       }
@@ -1756,207 +1938,212 @@
     async function saveEventForm(e) {
       e.preventDefault();
       const existingId = document.getElementById('ev-id').value;
-      const evId = existingId || ('evt-' + Date.now());
-      const prevEv = eventsData.find(item => item.id === existingId);
+      const existing = existingId ? eventsData.find(x => x.id === existingId) : null;
 
-      const catSelect = document.getElementById('ev-category').value;
-      const finalCategory = catSelect === 'Lainnya'
-        ? (document.getElementById('ev-custom-category').value.trim() || 'Kegiatan Khusus')
-        : catSelect;
+      let categoryVal = document.getElementById('ev-category').value;
+      if (categoryVal === 'Lainnya') {
+        categoryVal = document.getElementById('ev-custom-category').value.trim() || 'Kegiatan';
+      }
 
       const execType = document.getElementById('ev-exec-type').value;
-      const modeInput = document.getElementById('ev-mode').value.trim();
-      const finalMode = modeInput || (execType === 'Offline' ? 'Tatap Muka (Offline)' : (execType === 'Hybrid' ? 'Hybrid (Online & Tatap Muka)' : 'Online (Zoom / Daring)'));
-
       const isPaid = document.getElementById('ev-is-paid').value === 'true';
       const price = isPaid ? (Number(document.getElementById('ev-price').value) || 0) : 0;
       const paymentInfo = isPaid ? document.getElementById('ev-payment-info').value.trim() : '';
 
       const rawSpeakers = document.getElementById('ev-speakers').value.trim();
       const speakers = rawSpeakers
-        ? rawSpeakers.split('\n').filter(Boolean).map(line => {
-          const parts = line.split('|');
-          return { name: parts[0].trim(), role: (parts[1] || 'Narasumber').trim() };
-        })
+        ? rawSpeakers.split('\n').map(line => {
+            const parts = line.split('|');
+            return { name: (parts[0] || '').trim(), role: (parts[1] || 'Narasumber').trim() };
+          }).filter(s => s.name)
         : [];
 
-      const dateStart = document.getElementById('ev-date-start').value;
-      const dateEnd = document.getElementById('ev-date-end').value || dateStart;
+      const dStart = document.getElementById('ev-date-start').value;
+      const dEnd = document.getElementById('ev-date-end').value || dStart;
+      const urlInput = document.getElementById('ev-flyer-url').value.trim();
+      const finalFlyer = urlInput ? normalizeGoogleDriveImageUrl(urlInput) : currentFlyerDataUrl;
 
-      const payload = normalizeEventItem({
-        ...(prevEv || {}),
-        id: evId,
+      const eventObj = normalizeEventItem({
+        id: existingId || ('evt-jsit-' + Date.now()),
         title: document.getElementById('ev-title').value.trim(),
-        category: finalCategory,
+        category: categoryVal,
         executionType: execType,
-        mode: finalMode,
+        mode: document.getElementById('ev-mode').value.trim() || (execType === 'Offline' ? 'Tatap Muka (Offline)' : execType),
         status: document.getElementById('ev-status').value,
         isPaid,
         price,
         paymentInfo,
-        dateStart,
-        dateEnd,
+        dateStart: dStart,
+        dateEnd: dEnd,
         time: document.getElementById('ev-time').value.trim(),
         location: document.getElementById('ev-location').value.trim(),
         zoomUrl: document.getElementById('ev-zoom').value.trim(),
         pin: document.getElementById('ev-pin').value.trim(),
-        speakers,
-        flyerImg: currentEventFlyerDataUrl,
+        flyerImg: finalFlyer,
         description: document.getElementById('ev-desc').value.trim(),
-        certReleaseDatetime: (prevEv && prevEv.certReleaseDatetime) || `${dateEnd}T16:00`
+        speakers,
+        materials: existing ? existing.materials : [],
+        recordings: existing ? existing.recordings : [],
+        lmsModules: existing ? existing.lmsModules : [],
+        registrations: existing ? existing.registrations : [],
+        attendees: existing ? existing.attendees : [],
+        certReleaseMode: existing ? existing.certReleaseMode : 'auto',
+        certReleaseDatetime: existing ? existing.certReleaseDatetime : `${dEnd}T16:00`,
+        certificate: existing ? existing.certificate : {
+          prefix: 'SERT-JSIT-LPG/2026',
+          jp: '8 JP',
+          issuedPlace: 'Bandar Lampung',
+          issuedDateText: formatDateIndo(dEnd, dEnd),
+          signerName: settingsData.signerName,
+          signerTitle: settingsData.signerTitle,
+          templateBg: '',
+          layout: { ...DEFAULT_LAYOUT }
+        }
       });
 
-      const idx = eventsData.findIndex(item => item.id === evId);
-      if (idx !== -1) eventsData[idx] = payload;
-      else eventsData.unshift(payload);
+      if (existing) {
+        eventsData = eventsData.map(x => x.id === existing.id ? eventObj : x);
+      } else {
+        eventsData = [eventObj, ...eventsData];
+      }
 
-      saveLocalState();
-      refreshAllAdminSelects();
-      renderAdminEventsList();
+      saveLocalData();
+      refreshAllAdminViews();
+      resetEventForm();
 
       if (isFirebaseReady && db) {
         try {
-          const { attendees, registrations, ...firestoreDoc } = payload;
-          await db.collection('events').doc(evId).set(firestoreDoc, { merge: true });
-        } catch (err) {
-          showToast('Tersimpan lokal, gagal sinkron cloud: ' + err.message, 'error');
-          return;
-        }
+          const { attendees, registrations, ...metaOnly } = eventObj;
+          await db.collection('events').doc(eventObj.id).set(metaOnly, { merge: true });
+        } catch (err) {}
       }
 
-      showToast(existingId ? 'Perubahan kegiatan berhasil disimpan!' : 'Kegiatan baru berhasil ditambahkan!');
-      resetEventForm();
+      showToast('Data kegiatan berhasil disimpan!');
     }
 
     async function deleteEventItem(id) {
-      if (!confirm('Hapus kegiatan ini beserta seluruh datanya?')) return;
-      eventsData = eventsData.filter(item => item.id !== id);
-      saveLocalState();
-      refreshAllAdminSelects();
-      renderAdminEventsList();
-
+      if (!confirm('Hapus kegiatan ini beserta daftar hadirnya?')) return;
+      eventsData = eventsData.filter(e => e.id !== id);
+      saveLocalData();
+      refreshAllAdminViews();
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('events').doc(id).delete();
-        } catch (err) {}
+        try { await db.collection('events').doc(id).delete(); } catch (err) {}
       }
-      showToast('Kegiatan berhasil dihapus.');
+      showToast('Kegiatan telah dihapus.');
     }
 
     function renderAdminEventsList() {
       const box = document.getElementById('adm-events-list');
-      const countBadge = document.getElementById('adm-events-count');
-      if (!box) return;
-      countBadge.textContent = `${eventsData.length} Kegiatan`;
+      document.getElementById('adm-events-count').textContent = `${eventsData.length} Kegiatan`;
 
       if (eventsData.length === 0) {
-        box.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Belum ada kegiatan tersimpan.</p>';
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada kegiatan tersimpan.</p>`;
         return;
       }
 
       box.innerHTML = eventsData.map(ev => {
-        const offline = isEventOffline(ev);
-        const pendingPay = (ev.registrations || []).filter(r => r.status === 'pending').length;
+        const payTag = ev.isPaid
+          ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">${escapeHtml(formatRupiah(ev.price))}</span>`
+          : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">GRATIS</span>`;
+
         return `
-          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">${escapeHtml(ev.category)}</span>
-                <span class="px-2 py-0.5 rounded ${ev.isPaid ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'} text-[10px] font-extrabold">
-                  ${ev.isPaid ? 'BERBAYAR • ' + formatRupiah(ev.price) : 'GRATIS'}
-                </span>
-                ${offline ? `<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">Offline (QR)</span>` : ''}
-                ${pendingPay > 0 ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold">${pendingPay} Bukti Bayar Pending</span>` : ''}
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-navy-900 text-white text-[10px] font-bold">${escapeHtml(ev.category)}</span>
+                  <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-bold">${escapeHtml(ev.executionType || 'Online')}</span>
+                  ${payTag}
+                  <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">${escapeHtml(ev.status)}</span>
+                </div>
+                <h4 class="font-display font-bold text-sm text-navy-900 leading-snug">${escapeHtml(ev.title)}</h4>
+                <p class="text-[11px] text-slate-500">${escapeHtml(formatDateIndo(ev.dateStart, ev.dateEnd))} • ${(ev.registrations || []).length} Daftar • ${(ev.attendees || []).length} Hadir</p>
               </div>
-              <span class="text-[11px] font-bold text-slate-500">${escapeHtml(ev.status)}</span>
-            </div>
-            <h4 class="font-display font-bold text-sm text-navy-900 leading-snug">${escapeHtml(ev.title)}</h4>
-            <p class="text-[11px] text-slate-600">${escapeHtml(formatDateIndo(ev.dateStart, ev.dateEnd))} &bull; ${escapeHtml(ev.location)}</p>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button onclick="editEventItem('${escapeHtml(ev.id)}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Edit</button>
-              ${ev.isPaid ? `<button onclick="jumpToEventPayments('${escapeHtml(ev.id)}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Cek Pembayaran</button>` : ''}
-              <button onclick="deleteEventItem('${escapeHtml(ev.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition">Hapus</button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="editEventItem('${escapeHtml(ev.id)}')" class="p-2 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 text-blue-700" title="Edit">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteEventItem('${escapeHtml(ev.id)}')" class="p-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 text-rose-600" title="Hapus">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    function jumpToEventPayments(evId) {
-      const sel = document.getElementById('pay-event-select');
-      if (sel) sel.value = evId;
-      subscribeSelectedEventSubcollections();
-      switchAdminTab('payments');
+      if (window.lucide) lucide.createIcons();
     }
 
     /* ===================================================================== */
-    /* TAB VERIFIKASI PEMBAYARAN (APPROVE / REJECT BUKTI TRANSFER)           */
+    /* TAB BARU: VERIFIKASI PEMBAYARAN & APPROVE PENDAFTARAN (PAGINATED)     */
     /* ===================================================================== */
     function renderPaymentsTable() {
-      const sel = document.getElementById('pay-event-select');
-      const filterEl = document.getElementById('pay-status-filter');
+      const evId = document.getElementById('pay-event-select')?.value;
+      const ev = eventsData.find(e => e.id === evId) || eventsData[0];
       const tbody = document.getElementById('adm-payments-tbody');
-      if (!sel || !tbody) return;
+      if (!ev || !tbody) return;
 
-      const ev = eventsData.find(e => e.id === sel.value);
-      const statusFilter = filterEl ? filterEl.value : 'ALL';
-      const regs = (ev && ev.registrations) ? ev.registrations : [];
+      const filterStatus = document.getElementById('pay-status-filter')?.value || 'ALL';
+      const searchQ = (document.getElementById('pay-search-input')?.value || '').toLowerCase().trim();
+      const allRegs = ev.registrations || [];
 
-      const pendingCount = regs.filter(r => r.status === 'pending').length;
-      const approvedCount = regs.filter(r => r.status === 'approved').length;
+      document.getElementById('pay-stat-pending').textContent = allRegs.filter(r => r.status === 'pending').length;
+      document.getElementById('pay-stat-approved').textContent = allRegs.filter(r => r.status === 'approved').length;
+      document.getElementById('pay-stat-total').textContent = allRegs.length;
 
-      document.getElementById('pay-stat-pending').textContent = pendingCount;
-      document.getElementById('pay-stat-approved').textContent = approvedCount;
-      document.getElementById('pay-stat-total').textContent = regs.length;
+      const filtered = allRegs.filter(r => {
+        const matchStatus = filterStatus === 'ALL' || r.status === filterStatus;
+        const matchSearch = !searchQ ||
+          (r.fullName || '').toLowerCase().includes(searchQ) ||
+          (r.school || '').toLowerCase().includes(searchQ) ||
+          (r.phone || '').toLowerCase().includes(searchQ) ||
+          (r.ticketCode || '').toLowerCase().includes(searchQ);
+        return matchStatus && matchSearch;
+      });
 
-      const filtered = regs.filter(r => statusFilter === 'ALL' || r.status === statusFilter);
+      const infoEl = document.getElementById('pay-table-info');
+      if (infoEl) infoEl.textContent = `${filtered.length} data`;
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Belum ada data pendaftaran / bukti pembayaran pada filter ini.</td></tr>`;
+      const pageMeta = paginateArray(filtered, 'payments');
+      renderPaginationFooter('pay-pagination-footer', 'payments', pageMeta);
+
+      if (pageMeta.slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data pendaftaran pada filter ini.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map(r => {
-        let statusBadge = `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[11px]">Menunggu Approve</span>`;
-        if (r.status === 'approved') {
-          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">Approved (Disetujui)</span>`;
-        } else if (r.status === 'rejected') {
-          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-extrabold text-[11px]">Ditolak</span>`;
-        }
+      tbody.innerHTML = pageMeta.slice.map(r => {
+        const isPending = r.status === 'pending';
+        const isApproved = r.status === 'approved';
+        const statusBadge = isApproved
+          ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Approved</span>`
+          : (r.status === 'rejected'
+            ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">Ditolak</span>`
+            : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Pending</span>`);
+
+        const proofCell = r.paymentProof
+          ? `<button type="button" onclick="openPaymentProofModal('${escapeHtml(ev.id)}', '${escapeHtml(r.id)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white font-bold text-[11px] transition">
+               <i data-lucide="image" class="w-3.5 h-3.5"></i>
+               <span>Lihat Bukti</span>
+             </button>`
+          : `<span class="text-slate-400 italic">${r.isPaid ? 'Tanpa lampiran' : 'Gratis'}</span>`;
 
         return `
           <tr class="hover:bg-blue-50/30">
-            <td class="py-3 px-4">
-              <div class="font-bold text-navy-900">${escapeHtml(r.fullName)}</div>
-              <div class="text-[11px] text-slate-400">Daftar: ${escapeHtml(r.submittedAt || '-')}</div>
+            <td class="py-3 px-4 font-bold text-navy-900">
+              <div>${escapeHtml(r.fullName)}</div>
+              <div class="text-[10px] text-slate-400 font-normal">${escapeHtml(r.submittedAt || '')}</div>
             </td>
             <td class="py-3 px-4">
               <div class="font-semibold text-slate-700">${escapeHtml(r.school)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(r.phone)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(r.phone || '-')}</div>
             </td>
-            <td class="py-3 px-4">
-              <span class="px-2 py-0.5 rounded bg-slate-100 font-mono font-bold text-navy-900">${escapeHtml(r.ticketCode || '-')}</span>
-            </td>
-            <td class="py-3 px-4">
-              ${r.paymentProof ? `
-                <button type="button" onclick="openPaymentProofModal('${escapeHtml(ev.id)}', '${escapeHtml(r.id)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold border border-blue-200 transition">
-                  <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                  <span>Lihat Bukti Transfer</span>
-                </button>
-              ` : `<span class="text-slate-400 italic">Gratis / Tanpa Bukti</span>`}
-            </td>
+            <td class="py-3 px-4 font-mono font-bold text-blue-700">${escapeHtml(r.ticketCode || r.id)}</td>
+            <td class="py-3 px-4">${proofCell}</td>
             <td class="py-3 px-4">${statusBadge}</td>
-            <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
-              ${r.status !== 'approved' ? `
-                <button type="button" onclick="verifyParticipantPayment('${escapeHtml(ev.id)}', '${escapeHtml(r.id)}', 'approved')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
-                  Approve
-                </button>
-              ` : ''}
-              ${r.status !== 'rejected' ? `
-                <button type="button" onclick="verifyParticipantPayment('${escapeHtml(ev.id)}', '${escapeHtml(r.id)}', 'rejected')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold transition">
-                  Tolak
-                </button>
-              ` : ''}
+            <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+              ${!isApproved ? `<button type="button" onclick="approveRegistrationItem('${escapeHtml(ev.id)}', '${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-2xs transition">Approve</button>` : ''}
+              ${isPending || isApproved ? `<button type="button" onclick="rejectRegistrationItem('${escapeHtml(ev.id)}', '${escapeHtml(r.id)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-[11px] transition">Tolak</button>` : ''}
             </td>
           </tr>
         `;
@@ -1969,16 +2156,19 @@
       const ev = eventsData.find(e => e.id === evId);
       if (!ev) return;
       const reg = (ev.registrations || []).find(r => r.id === regId);
-      if (!reg) return;
+      if (!reg || !reg.paymentProof) return;
 
-      document.getElementById('proof-modal-title').textContent = `Bukti Pembayaran: ${reg.fullName}`;
-      document.getElementById('proof-modal-subtitle').textContent = `${reg.school} • ${reg.phone} • Nominal: ${formatRupiah(reg.amount || ev.price)}`;
+      document.getElementById('proof-modal-title').textContent = `Bukti Bayar: ${reg.fullName}`;
+      document.getElementById('proof-modal-subtitle').textContent = `${reg.school} • Kode Tiket: ${reg.ticketCode}`;
       document.getElementById('proof-modal-img').src = sanitizeUrl(reg.paymentProof);
 
-      const actBox = document.getElementById('proof-modal-actions');
-      actBox.innerHTML = `
-        <button type="button" onclick="verifyParticipantPayment('${escapeHtml(evId)}', '${escapeHtml(regId)}', 'rejected'); closePaymentProofModal();" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition">Tolak Pembayaran</button>
-        <button type="button" onclick="verifyParticipantPayment('${escapeHtml(evId)}', '${escapeHtml(regId)}', 'approved'); closePaymentProofModal();" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition">Setujui (Approve) Sekarang</button>
+      document.getElementById('proof-modal-actions').innerHTML = `
+        <button type="button" onclick="approveRegistrationItem('${escapeHtml(ev.id)}', '${escapeHtml(reg.id)}'); closePaymentProofModal();" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+          Setujui (Approve) Sekarang
+        </button>
+        <button type="button" onclick="closePaymentProofModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+          Tutup
+        </button>
       `;
 
       document.getElementById('payment-proof-modal').classList.remove('hidden');
@@ -1989,86 +2179,114 @@
       document.getElementById('payment-proof-modal').classList.add('hidden');
     }
 
-    async function verifyParticipantPayment(evId, regId, newStatus) {
+    async function approveRegistrationItem(evId, regId) {
       const ev = eventsData.find(e => e.id === evId);
       if (!ev) return;
       const reg = (ev.registrations || []).find(r => r.id === regId);
       if (!reg) return;
 
-      let rejectNote = '';
-      if (newStatus === 'rejected') {
-        const note = prompt('Masukkan alasan penolakan (opsional):', 'Bukti transfer tidak terbaca / nominal belum sesuai');
-        if (note === null) return;
-        rejectNote = note.trim();
-      }
-
-      reg.status = newStatus;
-      reg.rejectNote = rejectNote;
-      reg.verifiedAt = new Date().toLocaleString('id-ID');
-
-      saveLocalState();
-      updatePendingPaymentBadge();
+      reg.status = 'approved';
+      reg.approvedAt = new Date().toISOString();
+      saveLocalData();
+      updatePendingPaymentsBadge();
       renderPaymentsTable();
 
       if (isFirebaseReady && db) {
         try {
-          await db.collection('events').doc(evId).collection('registrations').doc(regId).set({
-            status: newStatus,
-            rejectNote,
-            verifiedAt: reg.verifiedAt
+          await db.collection('events').doc(ev.id).collection('registrations').doc(reg.id).set({
+            status: 'approved',
+            approvedAt: reg.approvedAt
           }, { merge: true });
-        } catch (err) {
-          showToast('Gagal update ke cloud: ' + err.message, 'error');
-          return;
-        }
+        } catch (err) {}
       }
 
-      showToast(newStatus === 'approved'
-        ? `Pembayaran ${reg.fullName} berhasil di-Approve!`
-        : `Pendaftaran ${reg.fullName} ditolak.`);
+      showToast(`Pendaftaran ${reg.fullName} berhasil di-Approve!`);
+    }
+
+    async function rejectRegistrationItem(evId, regId) {
+      const reason = prompt('Tuliskan alasan penolakan (opsional):', 'Bukti transfer tidak terbaca / belum masuk rekening');
+      if (reason === null) return;
+
+      const ev = eventsData.find(e => e.id === evId);
+      if (!ev) return;
+      const reg = (ev.registrations || []).find(r => r.id === regId);
+      if (!reg) return;
+
+      reg.status = 'rejected';
+      reg.rejectNote = reason;
+      saveLocalData();
+      updatePendingPaymentsBadge();
+      renderPaymentsTable();
+
+      if (isFirebaseReady && db) {
+        try {
+          await db.collection('events').doc(ev.id).collection('registrations').doc(reg.id).set({
+            status: 'rejected',
+            rejectNote: reason
+          }, { merge: true });
+        } catch (err) {}
+      }
+
+      showToast(`Pendaftaran ${reg.fullName} ditolak.`, 'error');
     }
 
     /* ===================================================================== */
-    /* TAB 2: DAFTAR HADIR & SCANNER BARCODE QR OFFLINE                      */
+    /* TAB 2: DAFTAR HADIR & SCANNER BARCODE QR OFFLINE (PAGINATED)          */
     /* ===================================================================== */
     function onAttendeeEventChange() {
-      subscribeSelectedEventSubcollections();
+      const evId = document.getElementById('att-event-select')?.value;
+      const ev = eventsData.find(e => e.id === evId) || eventsData[0];
+      if (!ev) return;
+
+      resetTablePage('attendees');
+      const daysList = getEventDaysList(ev);
+      const dayFilterSel = document.getElementById('att-day-filter-select');
+      const manDaySel = document.getElementById('man-att-day');
+      const multiInfo = document.getElementById('adm-att-multiday-info');
+
+      if (daysList.length > 1) {
+        dayFilterSel.classList.remove('hidden');
+        dayFilterSel.innerHTML = `<option value="ALL">Semua Hari (${daysList.length} Hari)</option>` +
+          daysList.map(d => `<option value="${d.dayIndex}">${escapeHtml(d.label)}</option>`).join('');
+
+        manDaySel.classList.remove('hidden');
+        manDaySel.innerHTML = daysList.map(d => `<option value="${d.dayIndex}">Hari ${d.dayIndex}</option>`).join('');
+        multiInfo.classList.remove('hidden');
+        multiInfo.textContent = `Multi-Hari (${daysList.length} Hari)`;
+      } else {
+        dayFilterSel.classList.add('hidden');
+        manDaySel.classList.add('hidden');
+        multiInfo.classList.add('hidden');
+      }
+
       renderAttendeesTable();
     }
 
     async function startQrCameraScanner() {
       if (typeof Html5Qrcode === 'undefined') {
-        showToast('Library kamera QR tidak tersedia.', 'error');
+        showToast('Library kamera QR belum termuat. Gunakan input kode manual di bawah.', 'error');
         return;
       }
+
       const container = document.getElementById('qr-reader-container');
       const btnStart = document.getElementById('btn-start-qr-cam');
       const btnStop = document.getElementById('btn-stop-qr-cam');
-      if (!container) return;
-
       container.classList.remove('hidden');
       btnStart.classList.add('hidden');
       btnStop.classList.remove('hidden');
 
       try {
-        html5QrScannerInstance = new Html5Qrcode('qr-reader');
-        isQrScannerRunning = true;
-        await html5QrScannerInstance.start(
+        html5QrScanner = new Html5Qrcode('qr-reader');
+        await html5QrScanner.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 220, height: 220 } },
           (decodedText) => {
-            const now = Date.now();
-            if (decodedText === lastScannedRawText && now - lastScannedTime < 3500) {
-              return;
-            }
-            lastScannedRawText = decodedText;
-            lastScannedTime = now;
-            processScannedTicketPayload(decodedText);
+            processScannedQrPayload(decodedText);
           },
           () => {}
         );
       } catch (err) {
-        showToast('Gagal membuka kamera: ' + (err.message || err), 'error');
+        showToast('Tidak dapat membuka kamera: ' + err, 'error');
         stopQrCameraScanner();
       }
     }
@@ -2077,13 +2295,13 @@
       const container = document.getElementById('qr-reader-container');
       const btnStart = document.getElementById('btn-start-qr-cam');
       const btnStop = document.getElementById('btn-stop-qr-cam');
-      if (html5QrScannerInstance && isQrScannerRunning) {
+      if (html5QrScanner) {
         try {
-          await html5QrScannerInstance.stop();
-          html5QrScannerInstance.clear();
+          await html5QrScanner.stop();
+          html5QrScanner.clear();
         } catch (e) {}
+        html5QrScanner = null;
       }
-      isQrScannerRunning = false;
       if (container) container.classList.add('hidden');
       if (btnStart) btnStart.classList.remove('hidden');
       if (btnStop) btnStop.classList.add('hidden');
@@ -2094,79 +2312,71 @@
       const inp = document.getElementById('manual-ticket-code-input');
       const val = inp.value.trim();
       if (!val) return;
-      processScannedTicketPayload(val);
+      processScannedQrPayload(val);
       inp.value = '';
-      inp.focus();
     }
 
-    async function processScannedTicketPayload(rawText) {
-      const selectedEvId = document.getElementById('att-event-select').value;
-      const ev = eventsData.find(e => e.id === selectedEvId);
+    let lastScannedRaw = '';
+    let lastScannedAt = 0;
+
+    async function processScannedQrPayload(rawText) {
+      const nowMs = Date.now();
+      if (rawText === lastScannedRaw && nowMs - lastScannedAt < 3000) return;
+      lastScannedRaw = rawText;
+      lastScannedAt = nowMs;
+
+      const evId = document.getElementById('att-event-select')?.value;
+      const ev = eventsData.find(e => e.id === evId) || eventsData[0];
       if (!ev) return;
 
-      let parsedObj = null;
+      let parsed = null;
       try {
-        if (rawText.trim().startsWith('{')) {
-          parsedObj = JSON.parse(rawText);
-        }
-      } catch (e) {}
-
-      const regs = ev.registrations || [];
-      let targetReg = null;
-
-      if (parsedObj && parsedObj.type === 'JSIT_OFFLINE_ATTENDANCE') {
-        if (parsedObj.eventId && parsedObj.eventId !== ev.id) {
-          showToast('QR Code ini milik kegiatan lain, bukan kegiatan yang dipilih saat ini!', 'error');
-          return;
-        }
-        targetReg = regs.find(r => r.id === parsedObj.regId || r.ticketCode === parsedObj.ticketCode) || {
-          fullName: parsedObj.name,
-          school: parsedObj.school || 'Sekolah Islam Terpadu',
-          region: parsedObj.region || 'Kota Bandar Lampung',
-          phone: parsedObj.phone || '-',
-          ticketCode: parsedObj.ticketCode || 'SCAN-QR',
-          status: 'approved'
-        };
-      } else {
-        const cleanCode = rawText.trim().toUpperCase();
-        targetReg = regs.find(r =>
-          (r.ticketCode || '').toUpperCase() === cleanCode ||
-          (r.id || '').toUpperCase() === cleanCode ||
-          (r.fullName || '').toLowerCase() === rawText.trim().toLowerCase()
-        );
+        parsed = JSON.parse(rawText);
+      } catch (e) {
+        parsed = null;
       }
 
-      if (!targetReg) {
-        showToast(`Tiket "${rawText}" tidak ditemukan pada daftar peserta kegiatan ini.`, 'error');
+      const ticketCode = parsed && parsed.ticketCode ? parsed.ticketCode.trim().toUpperCase() : rawText.trim().toUpperCase();
+      const matchedReg = (ev.registrations || []).find(r =>
+        (r.ticketCode || '').toUpperCase() === ticketCode ||
+        (r.id || '').toUpperCase() === ticketCode
+      );
+
+      const pName = matchedReg ? matchedReg.fullName : (parsed && parsed.name ? parsed.name : '');
+      const pSchool = matchedReg ? matchedReg.school : (parsed && parsed.school ? parsed.school : 'Peserta Offline');
+      const pRegion = matchedReg ? (matchedReg.region || 'Kota Bandar Lampung') : (parsed && parsed.region ? parsed.region : 'Kota Bandar Lampung');
+      const pPhone = matchedReg ? (matchedReg.phone || '-') : (parsed && parsed.phone ? parsed.phone : '-');
+
+      if (!pName) {
+        showToast(`Kode Tiket "${ticketCode}" tidak ditemukan pada daftar peserta kegiatan ini!`, 'error');
         return;
       }
 
-      if (ev.isPaid && targetReg.status !== 'approved') {
-        showToast(`Pembayaran peserta ${targetReg.fullName} belum di-Approve Admin!`, 'error');
+      if (matchedReg && matchedReg.status !== 'approved') {
+        showToast(`Peserta ${pName} status pembayarannya masih ${matchedReg.status.toUpperCase()} (Belum di-Approve)!`, 'error');
         return;
       }
 
       const daysList = getEventDaysList(ev);
-      const dayFilterVal = document.getElementById('att-day-filter-select').value;
-      const targetDayIndex = (daysList.length > 1 && dayFilterVal && dayFilterVal !== 'ALL') ? Number(dayFilterVal) : 1;
-      const dayObj = daysList.find(d => d.dayIndex === targetDayIndex) || daysList[0];
+      const dayFilterVal = document.getElementById('att-day-filter-select')?.value;
+      const dayIdx = (daysList.length > 1 && dayFilterVal && dayFilterVal !== 'ALL') ? Number(dayFilterVal) : 1;
+      const dayObj = daysList.find(d => d.dayIndex === dayIdx) || daysList[0];
 
       const alreadyPresent = (ev.attendees || []).some(a =>
-        (a.name || '').toLowerCase().trim() === (targetReg.fullName || '').toLowerCase().trim() &&
-        Number(a.dayIndex || 1) === targetDayIndex
+        (a.name || '').toLowerCase().trim() === pName.toLowerCase().trim() &&
+        Number(a.dayIndex || 1) === dayIdx
       );
 
       const fbCard = document.getElementById('qr-scan-feedback-card');
       const fbTitle = document.getElementById('qr-scan-fb-title');
       const fbDetail = document.getElementById('qr-scan-fb-detail');
+      fbCard.classList.remove('hidden');
 
       if (alreadyPresent) {
-        if (fbCard) {
-          fbCard.classList.remove('hidden');
-          fbTitle.textContent = `Sudah Tercatat Hadir (Hari ke-${targetDayIndex})`;
-          fbDetail.textContent = `${targetReg.fullName} (${targetReg.school}) sudah melakukan presensi sebelumnya.`;
-        }
-        showToast(`${targetReg.fullName} sudah tercatat hadir sebelumnya.`);
+        fbTitle.textContent = 'Sudah Tercatat Hadir Sebelumnya';
+        fbTitle.className = 'font-extrabold text-amber-300';
+        fbDetail.textContent = `${pName} (${pSchool}) sudah dipindai hadir.`;
+        showToast(`${pName} sudah tercatat hadir sebelumnya.`);
         return;
       }
 
@@ -2174,139 +2384,110 @@
       const timestamp = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' +
         now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
 
-      const newId = 'att-qr-' + Date.now();
-      const rec = {
+      const newId = 'att-' + Date.now();
+      const record = {
         id: newId,
-        name: targetReg.fullName,
-        school: targetReg.school || '-',
-        region: targetReg.region || 'Kota Bandar Lampung',
+        name: pName,
+        school: pSchool,
+        region: pRegion,
         role: 'Peserta',
-        phone: targetReg.phone || '-',
+        phone: pPhone,
         email: '',
         method: 'Scan Barcode QR',
-        ticketCode: targetReg.ticketCode || '',
-        dayIndex: targetDayIndex,
+        ticketCode,
+        dayIndex: dayIdx,
         dayDate: dayObj ? dayObj.dateStr : ev.dateStart,
         timestamp,
         createdAt: Date.now()
       };
 
-      ev.attendees = [rec, ...(ev.attendees || [])];
-      saveLocalState();
+      ev.attendees = [record, ...(ev.attendees || [])];
+      saveLocalData();
       renderAttendeesTable();
+      renderAdminEventsList();
+
+      fbTitle.textContent = 'Scan QR Berhasil — Kehadiran Tercatat!';
+      fbTitle.className = 'font-extrabold text-emerald-300';
+      fbDetail.textContent = `${pName} • ${pSchool} (${timestamp})`;
 
       if (isFirebaseReady && db) {
         try {
-          await db.collection('events').doc(ev.id).collection('attendees').doc(newId).set(rec);
+          await db.collection('events').doc(ev.id).collection('attendees').doc(newId).set(record);
         } catch (err) {}
       }
 
-      if (fbCard) {
-        fbCard.classList.remove('hidden');
-        fbTitle.textContent = `Scan QR Berhasil • Hari ke-${targetDayIndex}`;
-        fbDetail.textContent = `${rec.name} — ${rec.school} (${timestamp})`;
-      }
-      showToast(`Presensi QR tercatat: ${rec.name}`);
+      showToast(`Hadir (Scan QR): ${pName}`);
     }
 
     function renderAttendeesTable() {
-      const sel = document.getElementById('att-event-select');
+      const evId = document.getElementById('att-event-select')?.value;
+      const ev = eventsData.find(e => e.id === evId) || eventsData[0];
       const tbody = document.getElementById('adm-att-tbody');
-      const totalBadge = document.getElementById('adm-att-total-badge');
-      const searchInp = document.getElementById('adm-att-search');
-      const dayFilterSel = document.getElementById('att-day-filter-select');
-      const manDaySel = document.getElementById('man-att-day');
-      const multiInfo = document.getElementById('adm-att-multiday-info');
-      if (!sel || !tbody) return;
+      if (!ev || !tbody) return;
 
-      const ev = eventsData.find(item => item.id === sel.value);
-      if (!ev) return;
+      const q = (document.getElementById('adm-att-search')?.value || '').toLowerCase().trim();
+      const dayFilter = document.getElementById('att-day-filter-select')?.value || 'ALL';
+      const isMultiDay = getEventDaysList(ev).length > 1;
 
-      const daysList = getEventDaysList(ev);
-      const isMultiDay = daysList.length > 1;
-
-      if (isMultiDay) {
-        if (multiInfo) {
-          multiInfo.classList.remove('hidden');
-          multiInfo.textContent = `Kegiatan ${daysList.length} Hari`;
-        }
-        if (dayFilterSel) {
-          const prevFilter = dayFilterSel.value || 'ALL';
-          dayFilterSel.classList.remove('hidden');
-          dayFilterSel.innerHTML = `<option value="ALL">Semua Hari (${daysList.length} Hari)</option>` +
-            daysList.map(d => `<option value="${d.dayIndex}">Hari ke-${d.dayIndex} (${d.dateStr})</option>`).join('');
-          dayFilterSel.value = (prevFilter === 'ALL' || daysList.some(d => String(d.dayIndex) === prevFilter)) ? prevFilter : 'ALL';
-        }
-        if (manDaySel) {
-          const prevMan = manDaySel.value || '1';
-          manDaySel.classList.remove('hidden');
-          manDaySel.innerHTML = daysList.map(d => `<option value="${d.dayIndex}">Hari ${d.dayIndex}</option>`).join('');
-          manDaySel.value = daysList.some(d => String(d.dayIndex) === prevMan) ? prevMan : '1';
-        }
-      } else {
-        if (multiInfo) multiInfo.classList.add('hidden');
-        if (dayFilterSel) dayFilterSel.classList.add('hidden');
-        if (manDaySel) manDaySel.classList.add('hidden');
-      }
-
-      const q = (searchInp ? searchInp.value : '').toLowerCase().trim();
-      const dayFilterVal = (isMultiDay && dayFilterSel) ? dayFilterSel.value : 'ALL';
       const list = (ev.attendees || []).filter(a => {
+        const matchDay = !isMultiDay || dayFilter === 'ALL' || String(a.dayIndex || 1) === String(dayFilter);
         const matchText = !q ||
           (a.name || '').toLowerCase().includes(q) ||
           (a.school || '').toLowerCase().includes(q) ||
           (a.region || '').toLowerCase().includes(q);
-        const matchDay = dayFilterVal === 'ALL' || String(a.dayIndex || 1) === dayFilterVal;
-        return matchText && matchDay;
+        return matchDay && matchText;
       });
 
-      totalBadge.textContent = `Total: ${list.length} Catatan Hadir`;
+      document.getElementById('adm-att-total-badge').textContent = `Total: ${list.length}`;
 
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data kehadiran pada filter ini.</td></tr>`;
+      const pageMeta = paginateArray(list, 'attendees');
+      renderPaginationFooter('att-pagination-footer', 'attendees', pageMeta);
+
+      if (pageMeta.slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data kehadiran.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = list.map((a, idx) => {
-        const methodBadge = a.method === 'Scan Barcode QR'
-          ? `<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px]">Scan QR</span>`
-          : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">${escapeHtml(a.method || 'Form')}</span>`;
-        const dayText = isMultiDay ? `<span class="font-bold text-indigo-700">Hari ${a.dayIndex || 1}</span> &bull; ` : '';
-
-        return `
-          <tr class="hover:bg-blue-50/40">
-            <td class="py-2.5 px-4 font-semibold text-slate-500">${idx + 1}</td>
-            <td class="py-2.5 px-4 font-bold text-navy-900">${escapeHtml(a.name)}</td>
-            <td class="py-2.5 px-4 text-slate-700">${escapeHtml(a.school)}</td>
-            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(a.region || '-')}</td>
-            <td class="py-2.5 px-4">${dayText}${methodBadge}</td>
-            <td class="py-2.5 px-4 font-mono text-slate-600">${escapeHtml(a.phone || '-')}</td>
-            <td class="py-2.5 px-4 text-slate-500">${escapeHtml(a.timestamp || '-')}</td>
-            <td class="py-2.5 px-4 text-right">
-              <button onclick="deleteAttendee('${escapeHtml(ev.id)}', '${escapeHtml(a.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold transition">Hapus</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      tbody.innerHTML = pageMeta.slice.map((a, idx) => `
+        <tr class="hover:bg-blue-50/30">
+          <td class="py-3 px-4 font-semibold text-slate-500">${pageMeta.startNum + idx}</td>
+          <td class="py-3 px-4 font-bold text-navy-900">${escapeHtml(a.name)}</td>
+          <td class="py-3 px-4 text-slate-700">${escapeHtml(a.school)}</td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(a.region || '-')}</td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded ${a.method === 'Scan Barcode QR' ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-blue-50 text-blue-700'} font-bold">
+              ${escapeHtml(a.role || 'Peserta')}${isMultiDay ? ` • Hari ${a.dayIndex || 1}` : ''}${a.method === 'Scan Barcode QR' ? ' • Scan QR' : ''}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(a.phone || '-')}</td>
+          <td class="py-3 px-4 text-slate-500">${escapeHtml(a.timestamp || '-')}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="deleteAttendeeItem('${escapeHtml(ev.id)}', '${escapeHtml(a.id)}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     async function addManualAttendee(e) {
       e.preventDefault();
-      const evId = document.getElementById('att-event-select').value;
-      const ev = eventsData.find(item => item.id === evId);
+      const evId = document.getElementById('att-event-select')?.value;
+      const ev = eventsData.find(x => x.id === evId);
       if (!ev) return;
 
       const daysList = getEventDaysList(ev);
-      const manDaySel = document.getElementById('man-att-day');
-      const dayIndex = (daysList.length > 1 && manDaySel) ? Number(manDaySel.value || 1) : 1;
-      const dayObj = daysList.find(d => d.dayIndex === dayIndex) || daysList[0];
+      const isMultiDay = daysList.length > 1;
+      const dayIdx = isMultiDay ? Number(document.getElementById('man-att-day').value || 1) : 1;
+      const dayObj = daysList.find(d => d.dayIndex === dayIdx) || daysList[0];
 
       const now = new Date();
       const timestamp = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' +
         now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
 
-      const newId = 'att-man-' + Date.now();
-      const rec = {
+      const newId = 'att-' + Date.now();
+      const record = {
         id: newId,
         name: document.getElementById('man-att-name').value.trim(),
         school: document.getElementById('man-att-school').value.trim(),
@@ -2314,147 +2495,141 @@
         role: document.getElementById('man-att-role').value,
         phone: document.getElementById('man-att-phone').value.trim(),
         email: '',
-        method: 'Input Manual Admin',
-        dayIndex,
+        method: 'Input Admin',
+        dayIndex: dayIdx,
         dayDate: dayObj ? dayObj.dateStr : ev.dateStart,
         timestamp,
         createdAt: Date.now()
       };
 
-      ev.attendees = [rec, ...(ev.attendees || [])];
-      saveLocalState();
+      ev.attendees = [record, ...(ev.attendees || [])];
+      saveLocalData();
       renderAttendeesTable();
+      renderAdminEventsList();
 
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('events').doc(evId).collection('attendees').doc(newId).set(rec);
-        } catch (err) {}
+        try { await db.collection('events').doc(ev.id).collection('attendees').doc(newId).set(record); } catch (err) {}
       }
 
       document.getElementById('man-att-name').value = '';
       document.getElementById('man-att-school').value = '';
       document.getElementById('man-att-phone').value = '';
-      showToast('Peserta berhasil ditambahkan ke daftar hadir!');
+      showToast('Peserta berhasil ditambahkan ke daftar hadir.');
     }
 
-    async function deleteAttendee(evId, attId) {
-      if (!confirm('Hapus data peserta ini dari daftar hadir?')) return;
-      const ev = eventsData.find(item => item.id === evId);
+    async function deleteAttendeeItem(evId, attId) {
+      if (!confirm('Hapus data kehadiran peserta ini?')) return;
+      const ev = eventsData.find(x => x.id === evId);
       if (!ev) return;
-
       ev.attendees = (ev.attendees || []).filter(a => a.id !== attId);
-      saveLocalState();
+      saveLocalData();
       renderAttendeesTable();
-
+      renderAdminEventsList();
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('events').doc(evId).collection('attendees').doc(attId).delete();
-        } catch (err) {}
+        try { await db.collection('events').doc(ev.id).collection('attendees').doc(attId).delete(); } catch (err) {}
       }
-      showToast('Data kehadiran dihapus.');
+      showToast('Catatan kehadiran dihapus.');
     }
 
     function exportAttendeesCSV() {
-      const evId = document.getElementById('att-event-select').value;
-      const ev = eventsData.find(item => item.id === evId);
-      if (!ev) return;
-
-      const rows = [['No', 'Nama Lengkap', 'Asal Sekolah', 'Kabupaten/Kota', 'Peran', 'Hari Ke', 'Metode', 'WhatsApp', 'Waktu Presensi']];
-      (ev.attendees || []).forEach((a, i) => {
-        rows.push([
-          i + 1,
-          `"${(a.name || '').replace(/"/g, '""')}"`,
-          `"${(a.school || '').replace(/"/g, '""')}"`,
-          `"${(a.region || '').replace(/"/g, '""')}"`,
-          `"${(a.role || 'Peserta').replace(/"/g, '""')}"`,
-          a.dayIndex || 1,
-          `"${(a.method || 'Form Online').replace(/"/g, '""')}"`,
-          `"${(a.phone || '').replace(/"/g, '""')}"`,
-          `"${(a.timestamp || '').replace(/"/g, '""')}"`
-        ]);
-      });
-
-      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
-      const link = document.createElement('a');
-      link.setAttribute('href', encodeURI(csvContent));
-      link.setAttribute('download', `Daftar_Hadir_${ev.id}.csv`);
-      link.click();
-    }
-
-    /* ===================================================================== */
-    /* TAB LMS: KELOLA MODUL & NILAI EVALUASI                                */
-    /* ===================================================================== */
-    function renderLmsAdminPanel() {
-      const sel = document.getElementById('lms-event-select');
-      const modList = document.getElementById('adm-lms-modules-list');
-      const tbody = document.getElementById('adm-lms-learners-tbody');
-      const sumBadge = document.getElementById('adm-lms-progress-summary');
-      if (!sel || !modList || !tbody) return;
-
-      const ev = eventsData.find(item => item.id === sel.value);
-      if (!ev) return;
-
-      const modules = ev.lmsModules || [];
-      modList.innerHTML = modules.length > 0
-        ? modules.map((m, idx) => `
-          <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-bold text-indigo-950 truncate">${idx + 1}. ${escapeHtml(m.title)}</div>
-              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.sessionLabel || '')}</div>
-            </div>
-            <button onclick="deleteLmsModule('${escapeHtml(ev.id)}', '${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold shrink-0">Hapus</button>
-          </div>
-        `).join('')
-        : '<p class="text-xs text-slate-400">Belum ada modul LMS pada kegiatan ini.</p>';
-
-      const uniqueLearners = new Map();
-      (ev.attendees || []).forEach(a => {
-        const key = `${(a.name || '').toLowerCase().trim()}|${(a.phone || '').replace(/\D/g, '')}`;
-        if (!uniqueLearners.has(key)) uniqueLearners.set(key, a);
-      });
-
-      const learners = Array.from(uniqueLearners.values());
-      sumBadge.textContent = `${learners.length} Peserta`;
-
-      if (learners.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada peserta terdaftar.</td></tr>';
+      const evId = document.getElementById('att-event-select')?.value;
+      const ev = eventsData.find(x => x.id === evId);
+      if (!ev || !(ev.attendees || []).length) {
+        showToast('Tidak ada data untuk diunduh.', 'error');
         return;
       }
 
-      tbody.innerHTML = learners.map(a => {
-        const progMap = a.lmsProgress || {};
-        const doneCount = modules.filter(m => progMap[m.id] && progMap[m.id].completed).length;
-        const pct = modules.length > 0 ? Math.round((doneCount / modules.length) * 100) : 0;
-        const tasksLinks = modules
-          .filter(m => progMap[m.id] && progMap[m.id].taskUrl)
-          .map((m, i) => `<a href="${escapeHtml(sanitizeUrl(progMap[m.id].taskUrl))}" target="_blank" class="underline text-blue-600 font-bold ml-1">Tugas ${i + 1}</a>`)
-          .join('');
+      const headers = ['No', 'Nama Lengkap', 'Asal Sekolah', 'Kabupaten/Kota', 'Peran', 'Metode', 'Hari Ke', 'No WhatsApp', 'Waktu Hadir'];
+      const rows = ev.attendees.map((a, i) => [
+        i + 1,
+        `"${(a.name || '').replace(/"/g, '""')}"`,
+        `"${(a.school || '').replace(/"/g, '""')}"`,
+        `"${(a.region || '').replace(/"/g, '""')}"`,
+        `"${(a.role || 'Peserta').replace(/"/g, '""')}"`,
+        `"${(a.method || 'Form Online').replace(/"/g, '""')}"`,
+        a.dayIndex || 1,
+        `"${(a.phone || '').replace(/"/g, '""')}"`,
+        `"${(a.timestamp || '').replace(/"/g, '""')}"`
+      ]);
 
-        return `
-          <tr class="hover:bg-indigo-50/30">
-            <td class="py-2.5 px-3 font-bold text-navy-900">${escapeHtml(a.name)}</td>
-            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(a.school)}</td>
-            <td class="py-2.5 px-3">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">${doneCount}/${modules.length} (${pct}%)</span>
-                ${tasksLinks}
-              </div>
-            </td>
-            <td class="py-2.5 px-3">
-              <div class="flex items-center gap-1.5">
-                <input type="text" id="score-inp-${escapeHtml(a.id)}" value="${escapeHtml(a.lmsScore || '')}" placeholder="90 / Kompeten" class="w-28 px-2 py-1 rounded-lg border border-slate-200 text-xs" />
-                <button onclick="saveLearnerLmsScore('${escapeHtml(ev.id)}', '${escapeHtml(a.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Simpan</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Daftar_Hadir_${(ev.title || 'Kegiatan').replace(/[^a-zA-Z0-9]+/g, '_')}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ===================================================================== */
+    /* TAB LMS: KELOLA MODUL & PENILAIAN PESERTA (PAGINATED)                 */
+    /* ===================================================================== */
+    function renderLmsAdminPanel() {
+      const evId = document.getElementById('lms-event-select')?.value;
+      const ev = eventsData.find(e => e.id === evId) || eventsData[0];
+      if (!ev) return;
+
+      const modList = document.getElementById('adm-lms-modules-list');
+      const modules = ev.lmsModules || [];
+      modList.innerHTML = modules.length > 0
+        ? modules.map((m, idx) => `
+          <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 flex items-start justify-between gap-2 text-xs">
+            <div>
+              <span class="font-bold text-indigo-700">${escapeHtml(m.sessionLabel || `Sesi ${idx + 1}`)}</span>
+              <div class="font-bold text-navy-900">${escapeHtml(m.title)}</div>
+            </div>
+            <button onclick="deleteLmsModule('${escapeHtml(ev.id)}', '${escapeHtml(m.id)}')" class="text-rose-600 hover:bg-rose-50 p-1 rounded">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('')
+        : '<p class="text-xs text-slate-400">Belum ada modul sesi LMS.</p>';
+
+      const tbody = document.getElementById('adm-lms-learners-tbody');
+      const uniqueMap = new Map();
+      (ev.attendees || []).forEach(a => {
+        const key = `${(a.name || '').toLowerCase().trim()}|${(a.school || '').toLowerCase().trim()}`;
+        if (!uniqueMap.has(key)) uniqueMap.set(key, a);
+      });
+
+      const searchQ = (document.getElementById('lms-search-input')?.value || '').toLowerCase().trim();
+      const learners = Array.from(uniqueMap.values()).filter(a =>
+        !searchQ ||
+        (a.name || '').toLowerCase().includes(searchQ) ||
+        (a.school || '').toLowerCase().includes(searchQ)
+      );
+
+      document.getElementById('adm-lms-progress-summary').textContent = `${learners.length} Peserta`;
+
+      const pageMeta = paginateArray(learners, 'lms');
+      renderPaginationFooter('lms-pagination-footer', 'lms', pageMeta);
+
+      if (pageMeta.slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada peserta terdaftar pada kelas ini.</td></tr>`;
+      } else {
+        tbody.innerHTML = pageMeta.slice.map(a => {
+          const prog = a.lmsProgress || {};
+          const doneCount = modules.filter(m => prog[m.id] && prog[m.id].completed).length;
+          return `
+            <tr>
+              <td class="py-3 px-4 font-bold text-navy-900">${escapeHtml(a.name)}</td>
+              <td class="py-3 px-4 text-slate-600">${escapeHtml(a.school)}</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">${doneCount}/${modules.length} Sesi</span></td>
+              <td class="py-3 px-4">
+                <input type="text" value="${escapeHtml(a.lmsScore || '')}" onchange="updateLearnerLmsScore('${escapeHtml(ev.id)}', '${escapeHtml(a.id)}', this.value)" placeholder="Contoh: 92 / Sangat Baik" class="w-32 px-2.5 py-1 rounded-lg border border-slate-200 text-xs" />
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      if (window.lucide) lucide.createIcons();
     }
 
     async function addLmsModule(e) {
       e.preventDefault();
-      const evId = document.getElementById('lms-event-select').value;
-      const ev = eventsData.find(item => item.id === evId);
+      const evId = document.getElementById('lms-event-select')?.value;
+      const ev = eventsData.find(x => x.id === evId);
       if (!ev) return;
 
       const mod = {
@@ -2468,13 +2643,11 @@
       };
 
       ev.lmsModules = [...(ev.lmsModules || []), mod];
-      saveLocalState();
+      saveLocalData();
       renderLmsAdminPanel();
 
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('events').doc(evId).set({ lmsModules: ev.lmsModules }, { merge: true });
-        } catch (err) {}
+        try { await db.collection('events').doc(ev.id).set({ lmsModules: ev.lmsModules }, { merge: true }); } catch (err) {}
       }
 
       e.target.reset();
@@ -2482,117 +2655,99 @@
     }
 
     async function deleteLmsModule(evId, modId) {
-      const ev = eventsData.find(item => item.id === evId);
+      const ev = eventsData.find(x => x.id === evId);
       if (!ev) return;
       ev.lmsModules = (ev.lmsModules || []).filter(m => m.id !== modId);
-      saveLocalState();
+      saveLocalData();
       renderLmsAdminPanel();
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('events').doc(evId).set({ lmsModules: ev.lmsModules }, { merge: true });
-        } catch (err) {}
+        try { await db.collection('events').doc(ev.id).set({ lmsModules: ev.lmsModules }, { merge: true }); } catch (err) {}
       }
-      showToast('Modul sesi dihapus.');
+      showToast('Modul LMS dihapus.');
     }
 
-    async function saveLearnerLmsScore(evId, attId) {
-      const ev = eventsData.find(item => item.id === evId);
+    async function updateLearnerLmsScore(evId, attId, scoreVal) {
+      const ev = eventsData.find(x => x.id === evId);
       if (!ev) return;
       const att = (ev.attendees || []).find(a => a.id === attId);
       if (!att) return;
-
-      const val = document.getElementById(`score-inp-${attId}`).value.trim();
-      att.lmsScore = val;
-      saveLocalState();
-
+      att.lmsScore = scoreVal.trim();
+      saveLocalData();
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('events').doc(evId).collection('attendees').doc(attId).set({ lmsScore: val }, { merge: true });
-        } catch (err) {}
+        try { await db.collection('events').doc(ev.id).collection('attendees').doc(att.id).set({ lmsScore: att.lmsScore }, { merge: true }); } catch (err) {}
       }
-      showToast(`Nilai evaluasi ${att.name} disimpan.`);
+      showToast(`Nilai evaluasi untuk ${att.name} disimpan.`);
     }
 
     /* ===================================================================== */
-    /* TAB 3: MATERI & REKAMAN VIDEO                                         */
+    /* TAB 3: MATERI & REKAMAN                                               */
     /* ===================================================================== */
     function renderResourcesLists() {
-      const sel = document.getElementById('res-event-select');
-      if (!sel) return;
-      const ev = eventsData.find(item => item.id === sel.value);
+      const evId = document.getElementById('res-event-select')?.value;
+      const ev = eventsData.find(e => e.id === evId) || eventsData[0];
       if (!ev) return;
 
-      const matList = document.getElementById('adm-materials-list');
-      const mats = ev.materials || [];
-      matList.innerHTML = mats.length > 0
-        ? mats.map((m, i) => `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-bold text-navy-900 truncate">${escapeHtml(m.title)}</div>
-              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.speaker || '-')} &bull; ${escapeHtml(m.type || 'PDF')}</div>
-            </div>
-            <button onclick="deleteMaterialItem('${escapeHtml(ev.id)}', ${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold shrink-0">Hapus</button>
+      const matBox = document.getElementById('adm-materials-list');
+      matBox.innerHTML = (ev.materials || []).map((m, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-navy-900 truncate">${escapeHtml(m.title)}</div>
+            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.type)} • ${escapeHtml(m.speaker || '')}</div>
           </div>
-        `).join('')
-        : '<p class="text-xs text-slate-400">Belum ada materi.</p>';
+          <button onclick="deleteMaterialItem('${escapeHtml(ev.id)}', ${idx})" class="text-rose-600 p-1 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">Belum ada materi.</p>';
 
-      const recList = document.getElementById('adm-recordings-list');
-      const recs = ev.recordings || [];
-      recList.innerHTML = recs.length > 0
-        ? recs.map((r, i) => `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-bold text-navy-900 truncate">${escapeHtml(r.title)}</div>
-              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(r.platform || 'Video')}</div>
-            </div>
-            <button onclick="deleteRecordingItem('${escapeHtml(ev.id)}', ${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold shrink-0">Hapus</button>
+      const recBox = document.getElementById('adm-recordings-list');
+      recBox.innerHTML = (ev.recordings || []).map((r, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-navy-900 truncate">${escapeHtml(r.title)}</div>
+            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(r.platform)}</div>
           </div>
-        `).join('')
-        : '<p class="text-xs text-slate-400">Belum ada rekaman video.</p>';
+          <button onclick="deleteRecordingItem('${escapeHtml(ev.id)}', ${idx})" class="text-rose-600 p-1 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">Belum ada rekaman.</p>';
+
+      if (window.lucide) lucide.createIcons();
     }
 
     async function addMaterialItem(e) {
       e.preventDefault();
-      const evId = document.getElementById('res-event-select').value;
-      const ev = eventsData.find(item => item.id === evId);
+      const evId = document.getElementById('res-event-select')?.value;
+      const ev = eventsData.find(x => x.id === evId);
       if (!ev) return;
 
       ev.materials = [...(ev.materials || []), {
         title: document.getElementById('mat-title').value.trim(),
-        type: document.getElementById('mat-type').value.trim() || 'PDF / Presentasi',
+        type: document.getElementById('mat-type').value.trim() || 'PDF',
         speaker: document.getElementById('mat-speaker').value.trim(),
         url: document.getElementById('mat-url').value.trim()
       }];
-      saveLocalState();
+      saveLocalData();
       renderResourcesLists();
-
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('events').doc(evId).set({ materials: ev.materials }, { merge: true });
-        } catch (err) {}
+        try { await db.collection('events').doc(ev.id).set({ materials: ev.materials }, { merge: true }); } catch (err) {}
       }
       e.target.reset();
-      showToast('Materi berhasil ditambahkan!');
+      showToast('Materi berhasil ditambahkan.');
     }
 
     async function deleteMaterialItem(evId, idx) {
-      const ev = eventsData.find(item => item.id === evId);
+      const ev = eventsData.find(x => x.id === evId);
       if (!ev) return;
       ev.materials.splice(idx, 1);
-      saveLocalState();
+      saveLocalData();
       renderResourcesLists();
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('events').doc(evId).set({ materials: ev.materials }, { merge: true });
-        } catch (err) {}
+        try { await db.collection('events').doc(ev.id).set({ materials: ev.materials }, { merge: true }); } catch (err) {}
       }
-      showToast('Materi dihapus.');
     }
 
     async function addRecordingItem(e) {
       e.preventDefault();
-      const evId = document.getElementById('res-event-select').value;
-      const ev = eventsData.find(item => item.id === evId);
+      const evId = document.getElementById('res-event-select')?.value;
+      const ev = eventsData.find(x => x.id === evId);
       if (!ev) return;
 
       ev.recordings = [...(ev.recordings || []), {
@@ -2600,104 +2755,79 @@
         platform: document.getElementById('rec-platform').value.trim() || 'YouTube',
         url: document.getElementById('rec-url').value.trim()
       }];
-      saveLocalState();
+      saveLocalData();
       renderResourcesLists();
-
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('events').doc(evId).set({ recordings: ev.recordings }, { merge: true });
-        } catch (err) {}
+        try { await db.collection('events').doc(ev.id).set({ recordings: ev.recordings }, { merge: true }); } catch (err) {}
       }
       e.target.reset();
-      showToast('Rekaman video ditambahkan!');
+      showToast('Rekaman video berhasil ditambahkan.');
     }
 
     async function deleteRecordingItem(evId, idx) {
-      const ev = eventsData.find(item => item.id === evId);
+      const ev = eventsData.find(x => x.id === evId);
       if (!ev) return;
       ev.recordings.splice(idx, 1);
-      saveLocalState();
+      saveLocalData();
       renderResourcesLists();
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('events').doc(evId).set({ recordings: ev.recordings }, { merge: true });
-        } catch (err) {}
+        try { await db.collection('events').doc(ev.id).set({ recordings: ev.recordings }, { merge: true }); } catch (err) {}
       }
-      showToast('Rekaman dihapus.');
     }
 
     /* ===================================================================== */
-    /* TAB 4: DESAINER E-SERTIFIKAT INTERAKTIF                               */
+    /* TAB 4: DESAINER E-SERTIFIKAT & DRAG-AND-DROP                          */
     /* ===================================================================== */
-    function generateQrDataUrlAdmin(text, size = 240) {
-      return new Promise((resolve) => {
-        if (window.QRCode) {
-          try {
-            const temp = document.createElement('div');
-            temp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;visibility:hidden;';
-            document.body.appendChild(temp);
-            new window.QRCode(temp, {
-              text: String(text),
-              width: size,
-              height: size,
-              colorDark: '#000000',
-              colorLight: '#FFFFFF',
-              correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.L : 1
-            });
-            setTimeout(() => {
-              const canvas = temp.querySelector('canvas');
-              const img = temp.querySelector('img');
-              const out = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
-              temp.remove();
-              if (out) return resolve(out);
-              resolve(`https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}`);
-            }, 40);
-            return;
-          } catch (e) {}
-        }
-        resolve(`https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}`);
-      });
-    }
-
-    async function loadCertConfigToForm() {
-      const sel = document.getElementById('cert-event-select');
-      if (!sel) return;
-      const ev = eventsData.find(item => item.id === sel.value);
+    function loadCertConfigToForm() {
+      const evId = document.getElementById('cert-event-select')?.value;
+      const ev = eventsData.find(e => e.id === evId) || eventsData[0];
       if (!ev) return;
 
       const cert = ev.certificate || {};
-      const layout = { ...DEFAULT_LAYOUT, ...(cert.layout || {}) };
-
-      currentCertTemplateDataUrl = cert.templateBg || settingsData.defaultCertTemplate || '';
-      document.getElementById('cert-bg-url').value = currentCertTemplateDataUrl.startsWith('data:image/') ? '[File Template Terunggah]' : currentCertTemplateDataUrl;
+      designerLayout = { ...DEFAULT_LAYOUT, ...(cert.layout || {}) };
+      currentCertBgDataUrl = cert.templateBg || settingsData.defaultCertTemplate || '';
 
       document.getElementById('cert-prefix').value = cert.prefix || 'SERT-JSIT-LPG/2026';
       document.getElementById('cert-jp').value = cert.jp || '8 JP';
       document.getElementById('cert-place').value = cert.issuedPlace || 'Bandar Lampung';
       document.getElementById('cert-date-text').value = cert.issuedDateText || formatDateIndo(ev.dateEnd || ev.dateStart);
-      document.getElementById('cert-signer-name').value = cert.signerName || settingsData.signerName || DEFAULT_SETTINGS.signerName;
-      document.getElementById('cert-signer-title').value = cert.signerTitle || settingsData.signerTitle || DEFAULT_SETTINGS.signerTitle;
-
+      document.getElementById('cert-signer-name').value = cert.signerName || settingsData.signerName;
+      document.getElementById('cert-signer-title').value = cert.signerTitle || settingsData.signerTitle;
       document.getElementById('cert-release-mode').value = ev.certReleaseMode || 'auto';
-      document.getElementById('cert-release-dt').value = ev.certReleaseDatetime || `${ev.dateEnd || ev.dateStart}T16:00`;
+      document.getElementById('cert-release-dt').value = ev.certReleaseDatetime || '';
+      document.getElementById('cert-bg-url').value = currentCertBgDataUrl.startsWith('data:') ? '' : currentCertBgDataUrl;
 
-      document.getElementById('lay-show-border').checked = Boolean(layout.showBorder);
-      document.getElementById('lay-show-header').checked = Boolean(layout.showHeader);
-      document.getElementById('lay-show-heading').checked = Boolean(layout.showHeading);
-      document.getElementById('lay-center-top').value = layout.centerTop;
-      document.getElementById('lay-name-size').value = layout.nameSize;
-      document.getElementById('lay-qr-left').value = layout.qrLeft;
-      document.getElementById('lay-qr-bottom').value = layout.qrBottom;
-      document.getElementById('lay-signer-right').value = layout.signerRight;
-      document.getElementById('lay-signer-bottom').value = layout.signerBottom;
-      document.getElementById('lay-qr-scale').value = layout.qrScale || 100;
-      document.getElementById('lay-signer-scale').value = layout.signerScale || 100;
+      document.getElementById('lay-show-border').checked = Boolean(designerLayout.showBorder);
+      document.getElementById('lay-show-header').checked = Boolean(designerLayout.showHeader);
+      document.getElementById('lay-show-heading').checked = Boolean(designerLayout.showHeading);
+      document.getElementById('lay-center-top').value = designerLayout.centerTop;
+      document.getElementById('lay-name-size').value = designerLayout.nameSize;
+      document.getElementById('lay-qr-left').value = designerLayout.qrLeft;
+      document.getElementById('lay-qr-bottom').value = designerLayout.qrBottom;
+      document.getElementById('lay-signer-right').value = designerLayout.signerRight;
+      document.getElementById('lay-signer-bottom').value = designerLayout.signerBottom;
+      document.getElementById('lay-qr-scale').value = designerLayout.qrScale || 100;
+      document.getElementById('lay-signer-scale').value = designerLayout.signerScale || 100;
 
-      const sampleQr = await generateQrDataUrlAdmin('https://jsitlampung.or.id/#verifikasi?cert=JSIT-SAMPLE-001', 200);
-      document.getElementById('des-qr-img').src = sampleQr;
-
+      renderSampleQrOnDesigner();
       updateDesignerLive();
-      fitDesignerStage();
+      scaleDesignerStage();
+    }
+
+    function renderSampleQrOnDesigner() {
+      const img = document.getElementById('des-qr-img');
+      if (!img) return;
+      if (window.QRCode) {
+        const temp = document.createElement('div');
+        temp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
+        document.body.appendChild(temp);
+        new window.QRCode(temp, { text: 'https://jsitlampung.or.id/#verifikasi?cert=JSIT-VER-001', width: 140, height: 140 });
+        setTimeout(() => {
+          const c = temp.querySelector('canvas');
+          if (c) img.src = c.toDataURL('image/png');
+          temp.remove();
+        }, 30);
+      }
     }
 
     function handleCertBgUpload(e) {
@@ -2705,29 +2835,27 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async (evt) => {
-        const compressed = await compressImageDataUrl(evt.target.result, 1400, 0.82);
-        currentCertTemplateDataUrl = compressed;
-        document.getElementById('cert-bg-url').value = '[File Template Terunggah]';
+        currentCertBgDataUrl = await compressImageDataUrl(evt.target.result, 1400, 0.84);
+        document.getElementById('cert-bg-url').value = '';
         updateDesignerLive();
       };
       reader.readAsDataURL(file);
     }
 
     function onCertBgUrlInput(val) {
-      const trimmed = val.trim();
-      if (trimmed === '[File Template Terunggah]') return;
-      currentCertTemplateDataUrl = normalizeGoogleDriveImageUrl(trimmed);
+      currentCertBgDataUrl = normalizeGoogleDriveImageUrl(val);
       updateDesignerLive();
     }
 
     function clearCertTemplateBg() {
-      currentCertTemplateDataUrl = '';
+      currentCertBgDataUrl = '';
       document.getElementById('cert-bg-file').value = '';
       document.getElementById('cert-bg-url').value = '';
       updateDesignerLive();
     }
 
     function resetDesignerLayout() {
+      designerLayout = { ...DEFAULT_LAYOUT };
       document.getElementById('lay-show-border').checked = false;
       document.getElementById('lay-show-header').checked = false;
       document.getElementById('lay-show-heading').checked = false;
@@ -2743,144 +2871,134 @@
     }
 
     function updateDesignerLive() {
-      const ev = eventsData.find(item => item.id === document.getElementById('cert-event-select').value);
-      const showBorder = document.getElementById('lay-show-border').checked;
-      const showHeader = document.getElementById('lay-show-header').checked;
-      const showHeading = document.getElementById('lay-show-heading').checked;
-      const centerTop = Number(document.getElementById('lay-center-top').value);
-      const nameSize = Number(document.getElementById('lay-name-size').value);
-      const qrLeft = Number(document.getElementById('lay-qr-left').value);
-      const qrBottom = Number(document.getElementById('lay-qr-bottom').value);
-      const signerRight = Number(document.getElementById('lay-signer-right').value);
-      const signerBottom = Number(document.getElementById('lay-signer-bottom').value);
-      const qrScale = Number(document.getElementById('lay-qr-scale').value);
-      const signerScale = Number(document.getElementById('lay-signer-scale').value);
+      designerLayout.showBorder = document.getElementById('lay-show-border').checked;
+      designerLayout.showHeader = document.getElementById('lay-show-header').checked;
+      designerLayout.showHeading = document.getElementById('lay-show-heading').checked;
+      designerLayout.centerTop = Number(document.getElementById('lay-center-top').value);
+      designerLayout.nameSize = Number(document.getElementById('lay-name-size').value);
+      designerLayout.qrLeft = Number(document.getElementById('lay-qr-left').value);
+      designerLayout.qrBottom = Number(document.getElementById('lay-qr-bottom').value);
+      designerLayout.signerRight = Number(document.getElementById('lay-signer-right').value);
+      designerLayout.signerBottom = Number(document.getElementById('lay-signer-bottom').value);
+      designerLayout.qrScale = Number(document.getElementById('lay-qr-scale').value);
+      designerLayout.signerScale = Number(document.getElementById('lay-signer-scale').value);
 
-      document.getElementById('lbl-center-top').textContent = centerTop;
-      document.getElementById('lbl-name-size').textContent = `${nameSize}px`;
-      document.getElementById('lbl-qr-left').textContent = qrLeft;
-      document.getElementById('lbl-qr-bottom').textContent = qrBottom;
-      document.getElementById('lbl-signer-right').textContent = signerRight;
-      document.getElementById('lbl-signer-bottom').textContent = signerBottom;
-      document.getElementById('lbl-qr-scale').textContent = `${qrScale}%`;
-      document.getElementById('lbl-signer-scale').textContent = `${signerScale}%`;
+      document.getElementById('lbl-center-top').textContent = designerLayout.centerTop;
+      document.getElementById('lbl-name-size').textContent = designerLayout.nameSize + 'px';
+      document.getElementById('lbl-qr-left').textContent = designerLayout.qrLeft;
+      document.getElementById('lbl-qr-bottom').textContent = designerLayout.qrBottom;
+      document.getElementById('lbl-signer-right').textContent = designerLayout.signerRight;
+      document.getElementById('lbl-signer-bottom').textContent = designerLayout.signerBottom;
+      document.getElementById('lbl-qr-scale').textContent = designerLayout.qrScale + '%';
+      document.getElementById('lbl-signer-scale').textContent = designerLayout.signerScale + '%';
 
       const bgImg = document.getElementById('des-bg-img');
-      if (currentCertTemplateDataUrl) {
-        bgImg.src = sanitizeUrl(currentCertTemplateDataUrl);
+      if (currentCertBgDataUrl) {
+        bgImg.src = sanitizeUrl(currentCertBgDataUrl);
         bgImg.classList.remove('hidden');
       } else {
         bgImg.classList.add('hidden');
       }
 
-      document.getElementById('des-outer-border').classList.toggle('hidden', !showBorder);
-      document.getElementById('des-inner-frame').classList.toggle('hidden', !showBorder);
-      document.getElementById('des-default-header').classList.toggle('hidden', !showHeader);
-      document.getElementById('des-heading').classList.toggle('hidden', !showHeading);
+      document.getElementById('des-outer-border').classList.toggle('hidden', !designerLayout.showBorder);
+      document.getElementById('des-inner-frame').classList.toggle('hidden', !designerLayout.showBorder);
+      document.getElementById('des-default-header').classList.toggle('hidden', !designerLayout.showHeader);
+      document.getElementById('des-heading').classList.toggle('hidden', !designerLayout.showHeading);
 
-      const centerEl = document.getElementById('des-drag-center');
-      centerEl.style.top = `${centerTop}px`;
-      document.getElementById('des-name').style.fontSize = `${nameSize}px`;
+      const centerBox = document.getElementById('des-drag-center');
+      centerBox.style.top = `${designerLayout.centerTop}px`;
+      document.getElementById('des-name').style.fontSize = `${designerLayout.nameSize}px`;
       document.getElementById('des-number').textContent = `Nomor: 001/${document.getElementById('cert-prefix').value || 'SERT-JSIT-LPG/2026'}`;
-      if (ev) {
-        document.getElementById('des-desc').innerHTML = `Atas partisipasi aktifnya sebagai <strong>Peserta</strong> dalam kegiatan <strong>“${escapeHtml(ev.title)}”</strong> yang diselenggarakan oleh <strong>${escapeHtml(settingsData.orgSub)}</strong> dengan bobot <strong>${escapeHtml(document.getElementById('cert-jp').value || '8 JP')}</strong>.`;
-      }
 
-      const qrEl = document.getElementById('des-drag-qr');
-      qrEl.style.left = `${qrLeft}px`;
-      qrEl.style.bottom = `${qrBottom}px`;
-      qrEl.style.transform = `scale(${qrScale / 100})`;
+      const qrBox = document.getElementById('des-drag-qr');
+      qrBox.style.left = `${designerLayout.qrLeft}px`;
+      qrBox.style.bottom = `${designerLayout.qrBottom}px`;
+      qrBox.style.transform = `scale(${designerLayout.qrScale / 100})`;
       document.getElementById('des-qr-org').textContent = settingsData.orgSub;
 
-      const sigEl = document.getElementById('des-drag-signer');
-      sigEl.style.right = `${signerRight}px`;
-      sigEl.style.bottom = `${signerBottom}px`;
-      sigEl.style.transform = `scale(${signerScale / 100})`;
+      const sigBox = document.getElementById('des-drag-signer');
+      sigBox.style.right = `${designerLayout.signerRight}px`;
+      sigBox.style.bottom = `${designerLayout.signerBottom}px`;
+      sigBox.style.transform = `scale(${designerLayout.signerScale / 100})`;
       document.getElementById('des-issued').textContent = `${document.getElementById('cert-place').value || 'Bandar Lampung'}, ${document.getElementById('cert-date-text').value || '2026'}`;
-      document.getElementById('des-signer-title').textContent = document.getElementById('cert-signer-title').value;
-      document.getElementById('des-signer-name').textContent = document.getElementById('cert-signer-name').value;
+      document.getElementById('des-signer-title').textContent = document.getElementById('cert-signer-title').value || settingsData.signerTitle;
+      document.getElementById('des-signer-name').textContent = document.getElementById('cert-signer-name').value || settingsData.signerName;
     }
 
-    function fitDesignerStage() {
+    function scaleDesignerStage() {
       const outer = document.getElementById('designer-stage-outer');
       const paper = document.getElementById('designer-canvas-paper');
       if (!outer || !paper) return;
-      const w = outer.clientWidth;
-      if (w > 0) {
-        paper.style.transform = `scale(${w / 1000})`;
-      }
+      const ratio = outer.clientWidth / 1000;
+      paper.style.transform = `scale(${ratio})`;
     }
-    window.addEventListener('resize', fitDesignerStage);
+    window.addEventListener('resize', scaleDesignerStage);
 
-    function initCanvasDragInteractions() {
+    function initDesignerDragAndDrop() {
       const outer = document.getElementById('designer-stage-outer');
       const centerEl = document.getElementById('des-drag-center');
       const qrEl = document.getElementById('des-drag-qr');
       const sigEl = document.getElementById('des-drag-signer');
       if (!outer || !centerEl || !qrEl || !sigEl) return;
 
-      let activeDrag = null;
-      let startX = 0;
-      let startY = 0;
-      let initialValX = 0;
-      let initialValY = 0;
+      let dragTarget = null;
+      let startX = 0, startY = 0;
+      let initValX = 0, initValY = 0;
 
-      const getScale = () => (outer.clientWidth > 0 ? outer.clientWidth / 1000 : 1);
+      const onDown = (targetType, e) => {
+        e.preventDefault();
+        dragTarget = targetType;
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        if (targetType === 'center') {
+          initValY = designerLayout.centerTop;
+        } else if (targetType === 'qr') {
+          initValX = designerLayout.qrLeft;
+          initValY = designerLayout.qrBottom;
+        } else if (targetType === 'signer') {
+          initValX = designerLayout.signerRight;
+          initValY = designerLayout.signerBottom;
+        }
+      };
 
-      centerEl.addEventListener('mousedown', (e) => {
-        activeDrag = 'center';
-        startY = e.clientY;
-        initialValY = Number(document.getElementById('lay-center-top').value);
-      });
+      const onMove = (e) => {
+        if (!dragTarget) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const scale = outer.clientWidth / 1000 || 1;
+        const dx = Math.round((pt.clientX - startX) / scale);
+        const dy = Math.round((pt.clientY - startY) / scale);
 
-      qrEl.addEventListener('mousedown', (e) => {
-        activeDrag = 'qr';
-        startX = e.clientX;
-        startY = e.clientY;
-        initialValX = Number(document.getElementById('lay-qr-left').value);
-        initialValY = Number(document.getElementById('lay-qr-bottom').value);
-      });
-
-      sigEl.addEventListener('mousedown', (e) => {
-        activeDrag = 'signer';
-        startX = e.clientX;
-        startY = e.clientY;
-        initialValX = Number(document.getElementById('lay-signer-right').value);
-        initialValY = Number(document.getElementById('lay-signer-bottom').value);
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!activeDrag) return;
-        const scale = getScale();
-        const dx = (e.clientX - startX) / scale;
-        const dy = (e.clientY - startY) / scale;
-
-        if (activeDrag === 'center') {
-          const nextTop = Math.max(40, Math.min(420, Math.round(initialValY + dy)));
+        if (dragTarget === 'center') {
+          const nextTop = Math.max(40, Math.min(420, initValY + dy));
           document.getElementById('lay-center-top').value = nextTop;
-        } else if (activeDrag === 'qr') {
-          const nextLeft = Math.max(20, Math.min(650, Math.round(initialValX + dx)));
-          const nextBottom = Math.max(15, Math.min(400, Math.round(initialValY - dy)));
+        } else if (dragTarget === 'qr') {
+          const nextLeft = Math.max(20, Math.min(650, initValX + dx));
+          const nextBottom = Math.max(15, Math.min(400, initValY - dy));
           document.getElementById('lay-qr-left').value = nextLeft;
           document.getElementById('lay-qr-bottom').value = nextBottom;
-        } else if (activeDrag === 'signer') {
-          const nextRight = Math.max(20, Math.min(650, Math.round(initialValX - dx)));
-          const nextBottom = Math.max(15, Math.min(400, Math.round(initialValY - dy)));
+        } else if (dragTarget === 'signer') {
+          const nextRight = Math.max(20, Math.min(650, initValX - dx));
+          const nextBottom = Math.max(15, Math.min(400, initValY - dy));
           document.getElementById('lay-signer-right').value = nextRight;
           document.getElementById('lay-signer-bottom').value = nextBottom;
         }
         updateDesignerLive();
-      });
+      };
 
-      window.addEventListener('mouseup', () => {
-        activeDrag = null;
-      });
+      const onUp = () => { dragTarget = null; };
+
+      centerEl.addEventListener('mousedown', (e) => onDown('center', e));
+      qrEl.addEventListener('mousedown', (e) => onDown('qr', e));
+      sigEl.addEventListener('mousedown', (e) => onDown('signer', e));
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
     }
 
     async function saveCertConfig(e) {
       e.preventDefault();
-      const evId = document.getElementById('cert-event-select').value;
-      const ev = eventsData.find(item => item.id === evId);
+      const evId = document.getElementById('cert-event-select')?.value;
+      const ev = eventsData.find(x => x.id === evId);
       if (!ev) return;
 
       ev.certReleaseMode = document.getElementById('cert-release-mode').value;
@@ -2892,47 +3010,33 @@
         issuedDateText: document.getElementById('cert-date-text').value.trim(),
         signerName: document.getElementById('cert-signer-name').value.trim(),
         signerTitle: document.getElementById('cert-signer-title').value.trim(),
-        templateBg: currentCertTemplateDataUrl,
-        layout: {
-          ...DEFAULT_LAYOUT,
-          showBorder: document.getElementById('lay-show-border').checked,
-          showHeader: document.getElementById('lay-show-header').checked,
-          showHeading: document.getElementById('lay-show-heading').checked,
-          centerTop: Number(document.getElementById('lay-center-top').value),
-          nameSize: Number(document.getElementById('lay-name-size').value),
-          qrLeft: Number(document.getElementById('lay-qr-left').value),
-          qrBottom: Number(document.getElementById('lay-qr-bottom').value),
-          signerRight: Number(document.getElementById('lay-signer-right').value),
-          signerBottom: Number(document.getElementById('lay-signer-bottom').value),
-          qrScale: Number(document.getElementById('lay-qr-scale').value),
-          signerScale: Number(document.getElementById('lay-signer-scale').value)
-        }
+        templateBg: currentCertBgDataUrl,
+        layout: { ...designerLayout }
       };
 
-      saveLocalState();
+      saveLocalData();
       if (isFirebaseReady && db) {
         try {
-          await db.collection('events').doc(evId).set({
+          await db.collection('events').doc(ev.id).set({
             certReleaseMode: ev.certReleaseMode,
             certReleaseDatetime: ev.certReleaseDatetime,
             certificate: ev.certificate
           }, { merge: true });
-        } catch (err) {
-          showToast('Tersimpan lokal, gagal sinkron cloud: ' + err.message, 'error');
-          return;
-        }
+        } catch (err) {}
       }
       showToast('Desain & konfigurasi E-Sertifikat berhasil disimpan!');
     }
 
     /* ===================================================================== */
-    /* TAB 5: MANAJEMEN AKUN MULTIUSER                                       */
+    /* TAB 5: MANAJEMEN AKUN MULTIUSER (PAGINATED)                           */
     /* ===================================================================== */
     function toggleUserPermissionsBox() {
       const role = document.getElementById('usr-role').value;
       const box = document.getElementById('usr-permissions-box');
-      if (box) {
-        box.classList.toggle('hidden', role !== 'panitia');
+      if (role === 'panitia') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
       }
     }
 
@@ -2947,14 +3051,14 @@
     }
 
     function editManagedUser(id) {
-      const u = managedUsers.find(item => item.id === id);
+      const u = usersData.find(x => x.id === id);
       if (!u) return;
       document.getElementById('usr-edit-id').value = u.id;
       document.getElementById('usr-fullname').value = u.fullName || '';
       document.getElementById('usr-username').value = u.username || '';
       document.getElementById('usr-password').value = u.password || '';
       document.getElementById('usr-school').value = u.school || '';
-      document.getElementById('usr-role').value = u.role || 'peserta';
+      document.getElementById('usr-role').value = u.role || 'panitia';
       toggleUserPermissionsBox();
 
       const p = u.permissions || {};
@@ -2969,104 +3073,107 @@
     async function saveManagedUser(e) {
       e.preventDefault();
       const editId = document.getElementById('usr-edit-id').value;
-      const userId = editId || ('usr-' + Date.now());
       const role = document.getElementById('usr-role').value;
+      const isSuper = role === 'superadmin';
+      const isPanitia = role === 'panitia';
 
-      const permissions = role === 'superadmin'
-        ? { events: true, attendees: true, lms: true, resources: true, certificate: true, settings: true }
-        : (role === 'panitia'
-          ? {
-            events: document.getElementById('perm-events').checked,
-            attendees: document.getElementById('perm-attendees').checked,
-            lms: document.getElementById('perm-lms').checked,
-            resources: document.getElementById('perm-resources').checked,
-            certificate: document.getElementById('perm-certificate').checked,
-            settings: document.getElementById('perm-settings').checked
-          }
-          : { events: false, attendees: false, lms: false, resources: false, certificate: false, settings: false });
-
-      const userRecord = {
-        id: userId,
+      const userObj = {
+        id: editId || ('usr-' + Date.now()),
         fullName: document.getElementById('usr-fullname').value.trim(),
         username: document.getElementById('usr-username').value.trim(),
         password: document.getElementById('usr-password').value,
         school: document.getElementById('usr-school').value.trim() || 'JSIT Wilayah Lampung',
         role,
-        permissions,
+        permissions: {
+          events: isSuper || (isPanitia && document.getElementById('perm-events').checked),
+          attendees: isSuper || (isPanitia && document.getElementById('perm-attendees').checked),
+          lms: isSuper || (isPanitia && document.getElementById('perm-lms').checked),
+          resources: isSuper || (isPanitia && document.getElementById('perm-resources').checked),
+          certificate: isSuper || (isPanitia && document.getElementById('perm-certificate').checked),
+          settings: isSuper || (isPanitia && document.getElementById('perm-settings').checked)
+        },
         createdAt: Date.now()
       };
 
-      const idx = managedUsers.findIndex(u => u.id === userId);
-      if (idx !== -1) managedUsers[idx] = userRecord;
-      else managedUsers.unshift(userRecord);
-
-      saveLocalState();
-      renderManagedUsersTable();
-
-      if (isFirebaseReady && db) {
-        try {
-          await db.collection('users').doc(userId).set(userRecord, { merge: true });
-        } catch (err) {}
+      if (editId) {
+        usersData = usersData.map(u => u.id === editId ? userObj : u);
+      } else {
+        usersData = [userObj, ...usersData];
       }
 
+      saveLocalData();
+      renderManagedUsersTable();
       resetManagedUserForm();
-      showToast('Data akun pengguna berhasil disimpan!');
+
+      if (isFirebaseReady && db) {
+        try { await db.collection('users').doc(userObj.id).set(userObj, { merge: true }); } catch (err) {}
+      }
+      showToast('Akun pengguna berhasil disimpan.');
     }
 
     async function deleteManagedUser(id) {
-      if (!confirm('Hapus akun pengguna ini?')) return;
-      managedUsers = managedUsers.filter(u => u.id !== id);
-      saveLocalState();
+      if (!confirm('Hapus akun ini?')) return;
+      usersData = usersData.filter(u => u.id !== id);
+      saveLocalData();
       renderManagedUsersTable();
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('users').doc(id).delete();
-        } catch (err) {}
+        try { await db.collection('users').doc(id).delete(); } catch (err) {}
       }
-      showToast('Akun dihapus.');
+      showToast('Akun pengguna dihapus.');
     }
 
     function renderManagedUsersTable() {
       const tbody = document.getElementById('adm-users-tbody');
-      const countEl = document.getElementById('adm-users-count');
       if (!tbody) return;
-      countEl.textContent = `${managedUsers.length} Akun`;
 
-      if (managedUsers.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada akun tambahan terdaftar.</td></tr>';
+      const searchQ = (document.getElementById('usr-search-input')?.value || '').toLowerCase().trim();
+      const filteredUsers = usersData.filter(u =>
+        !searchQ ||
+        (u.fullName || '').toLowerCase().includes(searchQ) ||
+        (u.username || '').toLowerCase().includes(searchQ) ||
+        (u.school || '').toLowerCase().includes(searchQ) ||
+        (u.role || '').toLowerCase().includes(searchQ)
+      );
+
+      document.getElementById('adm-users-count').textContent = `${filteredUsers.length} Akun`;
+
+      const pageMeta = paginateArray(filteredUsers, 'users');
+      renderPaginationFooter('usr-pagination-footer', 'users', pageMeta);
+
+      if (pageMeta.slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Tidak ada akun pengguna yang cocok.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = managedUsers.map(u => `
+      tbody.innerHTML = pageMeta.slice.map(u => `
         <tr class="hover:bg-purple-50/30">
-          <td class="py-2.5 px-3">
+          <td class="py-3 px-4">
             <div class="font-bold text-navy-900">${escapeHtml(u.fullName)}</div>
-            <div class="text-[11px] text-slate-500">${escapeHtml(u.school || '-')}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(u.school || '')}</div>
           </td>
-          <td class="py-2.5 px-3 font-mono text-slate-700">${escapeHtml(u.username)}</td>
-          <td class="py-2.5 px-3">
+          <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(u.username)}</td>
+          <td class="py-3 px-4">
             <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold uppercase text-[10px]">${escapeHtml(u.role)}</span>
           </td>
-          <td class="py-2.5 px-3 text-right space-x-1">
-            <button onclick="editManagedUser('${escapeHtml(u.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white font-bold">Edit</button>
-            <button onclick="deleteManagedUser('${escapeHtml(u.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold">Hapus</button>
+          <td class="py-3 px-4 text-right space-x-1">
+            <button onclick="editManagedUser('${escapeHtml(u.id)}')" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deleteManagedUser('${escapeHtml(u.id)}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
           </td>
         </tr>
       `).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     /* ===================================================================== */
     /* TAB 6: PENGATURAN PORTAL                                              */
     /* ===================================================================== */
-    function loadGlobalSettingsForm() {
-      const oName = document.getElementById('set-org-name');
-      if (!oName) return;
-      oName.value = settingsData.orgName || DEFAULT_SETTINGS.orgName;
+    function populateSettingsForm() {
+      document.getElementById('set-org-name').value = settingsData.orgName || DEFAULT_SETTINGS.orgName;
       document.getElementById('set-org-sub').value = settingsData.orgSub || DEFAULT_SETTINGS.orgSub;
       document.getElementById('set-signer-name').value = settingsData.signerName || DEFAULT_SETTINGS.signerName;
       document.getElementById('set-signer-title').value = settingsData.signerTitle || DEFAULT_SETTINGS.signerTitle;
-      const tpl = settingsData.defaultCertTemplate || '';
-      document.getElementById('set-default-tpl-url').value = tpl.startsWith('data:image/') ? '[Template Default Terunggah]' : tpl;
+      currentGlobalDefaultTplDataUrl = settingsData.defaultCertTemplate || '';
+      document.getElementById('set-default-tpl-url').value = currentGlobalDefaultTplDataUrl.startsWith('data:') ? '' : currentGlobalDefaultTplDataUrl;
     }
 
     function handleGlobalDefaultTemplateUpload(e) {
@@ -3074,25 +3181,23 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async (evt) => {
-        const compressed = await compressImageDataUrl(evt.target.result, 1400, 0.82);
-        settingsData.defaultCertTemplate = compressed;
-        document.getElementById('set-default-tpl-url').value = '[Template Default Terunggah]';
+        currentGlobalDefaultTplDataUrl = await compressImageDataUrl(evt.target.result, 1400, 0.84);
+        document.getElementById('set-default-tpl-url').value = '';
+        showToast('Template default siap disimpan.');
       };
       reader.readAsDataURL(file);
     }
 
     function clearGlobalDefaultTemplate() {
-      settingsData.defaultCertTemplate = '';
+      currentGlobalDefaultTplDataUrl = '';
       document.getElementById('set-default-tpl-file').value = '';
       document.getElementById('set-default-tpl-url').value = '';
     }
 
     async function saveGlobalSettings(e) {
       e.preventDefault();
-      const tplInput = document.getElementById('set-default-tpl-url').value.trim();
-      const finalTpl = tplInput === '[Template Default Terunggah]'
-        ? settingsData.defaultCertTemplate
-        : normalizeGoogleDriveImageUrl(tplInput);
+      const urlInp = document.getElementById('set-default-tpl-url').value.trim();
+      const finalTpl = urlInp ? normalizeGoogleDriveImageUrl(urlInp) : currentGlobalDefaultTplDataUrl;
 
       settingsData = {
         orgName: document.getElementById('set-org-name').value.trim(),
@@ -3102,18 +3207,18 @@
         defaultCertTemplate: finalTpl
       };
 
-      saveLocalState();
+      saveLocalData();
       if (isFirebaseReady && db) {
-        try {
-          await db.collection('settings').doc('global').set(settingsData, { merge: true });
-        } catch (err) {}
+        try { await db.collection('settings').doc('global').set(settingsData, { merge: true }); } catch (err) {}
       }
-      showToast('Pengaturan identitas portal & template default tersimpan!');
+      showToast('Pengaturan portal berhasil disimpan & disinkronkan!');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      initAdminFirebase();
-      initCanvasDragInteractions();
+      initFirebaseAdmin();
+      if (sessionStorage.getItem(ADMIN_AUTH_KEY) === '1' && activeAdminUser) {
+        grantAdminAccess(activeAdminUser);
+      }
       if (window.lucide) lucide.createIcons();
     });
   </script>
